@@ -1,0 +1,16 @@
+Flask
+ultralytics
+torch
+torchvision
+sentence-transformers
+chromadb
+faiss-cpu
+langchain
+langchain-community
+langchain-text-splitters
+pypdf
+pandas
+numpy
+Pillow
+google-generativeai
+python-dotenv
