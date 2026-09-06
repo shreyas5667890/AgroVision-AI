@@ -30,3 +30,6 @@ Thumbs.db
 
 #data
 data/images/
+
+# Uploads (temporary user files)
+uploads/

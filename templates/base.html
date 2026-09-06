@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AgroVision AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-icon">🌾</span>
+        <span class="brand-text">AgroVision AI</span>
+      </a>
+      <div class="nav-links">
+        <a href="{{ url_for('index') }}" class="nav-link" data-page="home">Dashboard</a>
+        <a href="{{ url_for('crop_recommendation_page') }}" class="nav-link" data-page="crop">Crop ML</a>
+        <a href="{{ url_for('disease_detection_page') }}" class="nav-link" data-page="disease">Disease</a>
+        <a href="{{ url_for('query_builder_page') }}" class="nav-link" data-page="query">Query & RAG</a>
+      </div>
+      <div class="nav-status" id="nav-status">
+        <span class="status-dot loading"></span>
+        <span class="status-text">Checking...</span>
+      </div>
+    </div>
+  </nav>
+
+  {% block header %}{% endblock %}
+
+  <main class="{% block main_class %}container{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>AgroVision AI — Final Year Project · Crop Recommendation · Disease Detection · RAG Knowledge System</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

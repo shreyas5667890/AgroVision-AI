@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | AgroVision AI{% endblock %}
+
+{% block header %}
+<header class="page-hero">
+  <div class="container">
+    <h1>Agricultural Intelligence Platform</h1>
+    <p>ML-driven crop recommendation, plant disease detection, and knowledge retrieval — connected in one workflow.</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<section class="status-grid" id="service-status">
+  <div class="status-card loading-card">
+    <span class="status-dot loading"></span>
+    <div>
+      <strong>Loading services...</strong>
+      <p class="muted">Checking model availability</p>
+    </div>
+  </div>
+</section>
+
+<section class="workflow-section">
+  <h2>End-to-End Workflow</h2>
+  <div class="workflow-diagram">
+    <div class="workflow-step">
+      <div class="step-num">1</div>
+      <div>
+        <strong>Soil & Weather Input</strong>
+        <p>Enter NPK, pH, temperature, rainfall and synthetic soil features</p>
+      </div>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step">
+      <div class="step-num">2</div>
+      <div>
+        <strong>ML Crop Recommendation</strong>
+        <p>Random Forest predicts crop with confidence & explainability</p>
+      </div>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step">
+      <div class="step-num">3</div>
+      <div>
+        <strong>Query Builder</strong>
+        <p>Structured agricultural queries from ML output</p>
+      </div>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step">
+      <div class="step-num">4</div>
+      <div>
+        <strong>RAG Knowledge</strong>
+        <p>Retrieve cultivation guidance from indexed PDFs</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero-grid">
+  <article class="card module-card">
+    <div class="card-icon">🌱</div>
+    <h2>Crop & Soil Recommendation</h2>
+    <p>Enter 20 soil and environmental parameters. Get top-3 crop recommendations with confidence, suitability score, and feature importance.</p>
+    <ul class="feature-list">
+      <li>Random Forest classifier</li>
+      <li>Top-3 alternatives</li>
+      <li>Model explainability</li>
+    </ul>
+    <a class="btn primary" href="{{ url_for('crop_recommendation_page') }}">Open Crop ML</a>
+  </article>
+
+  <article class="card module-card">
+    <div class="card-icon">🔬</div>
+    <h2>Plant Disease Detection</h2>
+    <p>Upload a leaf or plant image. YOLOv8 classification identifies disease with confidence scores and top-5 predictions.</p>
+    <ul class="feature-list">
+      <li>Image upload (JPG, PNG)</li>
+      <li>Instant classification</li>
+      <li>Top-5 disease ranking</li>
+    </ul>
+    <a class="btn primary" href="{{ url_for('disease_detection_page') }}">Detect Disease</a>
+  </article>
+
+  <article class="card module-card">
+    <div class="card-icon">📚</div>
+    <h2>Query Builder & RAG</h2>
+    <p>Convert ML crop output into agricultural queries. Retrieve relevant knowledge chunks from the ChromaDB vector store.</p>
+    <ul class="feature-list">
+      <li>Auto-generated queries</li>
+      <li>Follow-up questions</li>
+      <li>PDF knowledge retrieval</li>
+    </ul>
+    <a class="btn secondary" href="{{ url_for('query_builder_page') }}">Open Query Builder</a>
+  </article>
+</section>
+
+<section class="panel quick-start">
+  <h2>Quick Start</h2>
+  <div class="steps-list">
+    <div class="step-item">
+      <span class="step-badge">A</span>
+      <div>
+        <strong>Train crop model</strong> (if not done): <code>python ml/train.py</code>
+      </div>
+    </div>
+    <div class="step-item">
+      <span class="step-badge">B</span>
+      <div>
+        <strong>Index knowledge base</strong> (optional RAG): <code>python embeddings/create_embedding.py</code>
+      </div>
+    </div>
+    <div class="step-item">
+      <span class="step-badge">C</span>
+      <div>
+        <strong>Run the app</strong>: <code>python app.py</code> → open <code>http://localhost:5000</code>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.AgroApp) window.AgroApp.renderServiceCards("service-status");
+  });
+</script>
+{% endblock %}

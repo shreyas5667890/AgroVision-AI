@@ -1,0 +1,10 @@
+{
+  "model": "Random Forest",
+  "best_params": {
+    "classifier__n_estimators": 300,
+    "classifier__min_samples_split": 8,
+    "classifier__min_samples_leaf": 1,
+    "classifier__max_depth": 30
+  },
+  "best_cv_f1_macro": 0.9937
+}

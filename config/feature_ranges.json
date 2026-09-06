@@ -1,0 +1,175 @@
+{
+  "N": {
+    "min": 0,
+    "max": 140,
+    "unit": "kg/ha",
+    "label": "Nitrogen",
+    "group": "soil",
+    "description": "Nitrogen content in soil"
+  },
+  "P": {
+    "min": 5,
+    "max": 145,
+    "unit": "kg/ha",
+    "label": "Phosphorus",
+    "group": "soil",
+    "description": "Phosphorus content in soil"
+  },
+  "K": {
+    "min": 5,
+    "max": 205,
+    "unit": "kg/ha",
+    "label": "Potassium",
+    "group": "soil",
+    "description": "Potassium content in soil"
+  },
+  "ph": {
+    "min": 3.5,
+    "max": 10.0,
+    "unit": "pH",
+    "label": "Soil pH",
+    "group": "soil",
+    "description": "Soil acidity/alkalinity"
+  },
+  "soil_moisture_pct": {
+    "min": 5,
+    "max": 40,
+    "unit": "%",
+    "label": "Soil Moisture",
+    "group": "soil",
+    "description": "Synthetic/derived — volumetric soil moisture estimate",
+    "synthetic": true
+  },
+  "organic_carbon_g_kg": {
+    "min": 3,
+    "max": 19,
+    "unit": "g/kg",
+    "label": "Organic Carbon",
+    "group": "soil",
+    "description": "Synthetic/derived — soil organic carbon",
+    "synthetic": true
+  },
+  "electrical_conductivity_dS_m": {
+    "min": 0.05,
+    "max": 1.1,
+    "unit": "dS/m",
+    "label": "Electrical Conductivity",
+    "group": "soil",
+    "description": "Synthetic/derived — soil salinity proxy",
+    "synthetic": true
+  },
+  "temperature": {
+    "min": 8,
+    "max": 44,
+    "unit": "°C",
+    "label": "Temperature",
+    "group": "weather",
+    "description": "Mean air temperature"
+  },
+  "humidity": {
+    "min": 14,
+    "max": 100,
+    "unit": "%",
+    "label": "Humidity",
+    "group": "weather",
+    "description": "Relative humidity"
+  },
+  "rainfall": {
+    "min": 20,
+    "max": 300,
+    "unit": "mm",
+    "label": "Rainfall",
+    "group": "weather",
+    "description": "Annual or seasonal rainfall"
+  },
+  "soil_temperature_c": {
+    "min": 7,
+    "max": 44,
+    "unit": "°C",
+    "label": "Soil Temperature",
+    "group": "soil",
+    "description": "Synthetic/derived — soil temperature",
+    "synthetic": true
+  },
+  "temperature_min_c": {
+    "min": 2,
+    "max": 40,
+    "unit": "°C",
+    "label": "Minimum Temperature",
+    "group": "weather",
+    "description": "Synthetic/derived — daily minimum temperature",
+    "synthetic": true
+  },
+  "temperature_max_c": {
+    "min": 12,
+    "max": 50,
+    "unit": "°C",
+    "label": "Maximum Temperature",
+    "group": "weather",
+    "description": "Synthetic/derived — daily maximum temperature",
+    "synthetic": true
+  },
+  "wind_speed_m_s": {
+    "min": 0.3,
+    "max": 6,
+    "unit": "m/s",
+    "label": "Wind Speed",
+    "group": "weather",
+    "description": "Synthetic/derived — wind speed",
+    "synthetic": true
+  },
+  "solar_radiation_MJ_m2_day": {
+    "min": 9,
+    "max": 28,
+    "unit": "MJ/m²/day",
+    "label": "Solar Radiation",
+    "group": "weather",
+    "description": "Synthetic/derived — solar radiation",
+    "synthetic": true
+  },
+  "vpd_kPa": {
+    "min": 0.01,
+    "max": 4.0,
+    "unit": "kPa",
+    "label": "Vapour Pressure Deficit",
+    "group": "weather",
+    "description": "Synthetic/derived — vapour pressure deficit",
+    "synthetic": true
+  },
+  "reference_et0_mm_day": {
+    "min": 2.5,
+    "max": 7.6,
+    "unit": "mm/day",
+    "label": "Reference ET₀",
+    "group": "weather",
+    "description": "Synthetic/derived — reference evapotranspiration",
+    "synthetic": true
+  },
+  "total_npk": {
+    "min": 17,
+    "max": 385,
+    "unit": "kg/ha",
+    "label": "Total NPK",
+    "group": "soil",
+    "description": "Synthetic/derived — sum of N, P, and K",
+    "synthetic": true
+  },
+  "npk_balance_index": {
+    "min": 5,
+    "max": 130,
+    "unit": "index",
+    "label": "NPK Balance Index",
+    "group": "soil",
+    "description": "Synthetic/derived — NPK balance ratio index",
+    "synthetic": true
+  },
+  "soil_fertility_index": {
+    "min": 0.03,
+    "max": 0.67,
+    "unit": "index",
+    "label": "Soil Fertility Index",
+    "group": "soil",
+    "description": "Synthetic/derived — composite soil fertility score",
+    "synthetic": true
+  }
+}

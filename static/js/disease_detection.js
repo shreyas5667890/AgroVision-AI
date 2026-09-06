@@ -1,0 +1,153 @@
+const form = document.getElementById("disease-form");
+const uploadZone = document.getElementById("upload-zone");
+const imageInput = document.getElementById("image-input");
+const previewImage = document.getElementById("preview-image");
+const uploadPlaceholder = document.getElementById("upload-placeholder");
+const detectBtn = document.getElementById("detect-btn");
+const clearBtn = document.getElementById("clear-btn");
+const resultsPanel = document.getElementById("disease-results");
+const errorsBox = document.getElementById("disease-errors");
+const queryBtn = document.getElementById("disease-to-query-btn");
+
+let selectedFile = null;
+let latestResult = null;
+
+function showErrors(messages) {
+  errorsBox.textContent = messages.join(" ");
+  errorsBox.classList.remove("hidden");
+}
+
+function hideErrors() {
+  errorsBox.classList.add("hidden");
+  errorsBox.textContent = "";
+}
+
+function setFile(file) {
+  if (!file || !file.type.startsWith("image/")) {
+    showErrors(["Please select a valid image file"]);
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    showErrors(["Image must be under 10 MB"]);
+    return;
+  }
+
+  hideErrors();
+  selectedFile = file;
+  detectBtn.disabled = false;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    previewImage.src = e.target.result;
+    previewImage.classList.remove("hidden");
+    uploadPlaceholder.classList.add("hidden");
+  };
+  reader.readAsDataURL(file);
+}
+
+uploadZone.addEventListener("click", () => imageInput.click());
+
+imageInput.addEventListener("change", () => {
+  if (imageInput.files[0]) setFile(imageInput.files[0]);
+});
+
+uploadZone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  uploadZone.classList.add("drag-over");
+});
+
+uploadZone.addEventListener("dragleave", () => {
+  uploadZone.classList.remove("drag-over");
+});
+
+uploadZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  uploadZone.classList.remove("drag-over");
+  if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+});
+
+clearBtn.addEventListener("click", () => {
+  selectedFile = null;
+  latestResult = null;
+  imageInput.value = "";
+  previewImage.classList.add("hidden");
+  uploadPlaceholder.classList.remove("hidden");
+  resultsPanel.classList.add("hidden");
+  detectBtn.disabled = true;
+  hideErrors();
+});
+
+function renderResults(data) {
+  latestResult = data;
+  resultsPanel.classList.remove("hidden");
+
+  const label = window.AgroApp.formatDiseaseLabel(data.predicted_disease);
+  document.getElementById("disease-name").textContent = label;
+
+  const confPct = (data.confidence * 100).toFixed(1);
+  document.getElementById("disease-confidence").textContent = `${confPct}%`;
+  document.getElementById("disease-model").textContent = data.model.name;
+  document.getElementById("disease-filename").textContent = data.image;
+
+  document.getElementById("disease-bar").style.width = `${Math.min(data.confidence * 100, 100)}%`;
+
+  const list = document.getElementById("disease-top-list");
+  list.innerHTML = "";
+  data.top_predictions.forEach((item, i) => {
+    const li = document.createElement("li");
+    li.textContent = `${i + 1}. ${window.AgroApp.formatDiseaseLabel(item.disease)} — ${(item.confidence * 100).toFixed(1)}%`;
+    list.appendChild(li);
+  });
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!selectedFile) return;
+  hideErrors();
+
+  detectBtn.disabled = true;
+  detectBtn.textContent = "Analyzing...";
+
+  const formData = new FormData();
+  formData.append("image", selectedFile);
+
+  try {
+    const response = await fetch("/api/disease-detection/predict", {
+      method: "POST",
+      body: formData,
+    });
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      showErrors(result.errors || ["Detection failed"]);
+      return;
+    }
+    renderResults(result.prediction);
+  } catch (err) {
+    showErrors([err.message]);
+  } finally {
+    detectBtn.disabled = false;
+    detectBtn.textContent = "Analyze Image";
+  }
+});
+
+queryBtn.addEventListener("click", () => {
+  if (!latestResult) return;
+  const disease = window.AgroApp.formatDiseaseLabel(latestResult.predicted_disease);
+  const payload = {
+    crop: disease.split(" — ")[0] || disease,
+    confidence: latestResult.confidence,
+    top_alternatives: latestResult.top_predictions.slice(1, 3).map((p) => p.disease),
+    soil: {},
+    weather: {},
+    important_features: ["image_analysis", "disease_classification"],
+    context_type: "disease_detection",
+    predicted_disease: latestResult.predicted_disease,
+  };
+  sessionStorage.setItem("agro_ml_payload", JSON.stringify(payload));
+  sessionStorage.setItem(
+    "agro_auto_query",
+    `What are the causes, symptoms, and treatment options for ${disease}?`
+  );
+  window.location.href = "/query-builder";
+});

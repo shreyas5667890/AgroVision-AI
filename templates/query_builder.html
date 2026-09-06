@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Query Builder | AgroVision AI{% endblock %}
+
+{% block header %}
+<header class="page-hero compact">
+  <div class="container header-row">
+    <div>
+      <h1>Agricultural Query Builder</h1>
+      <p>Convert ML output into RAG-ready queries for the knowledge system</p>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block main_class %}container layout-two-col{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <h2>ML Output Payload</h2>
+  <p class="muted">Auto-filled from crop recommendation, or paste/edit JSON manually.</p>
+  <textarea id="ml-payload" rows="16" class="code-block editable"></textarea>
+  <div class="actions">
+    <button class="btn primary" id="generate-query-btn">Build Query</button>
+    <button class="btn secondary" id="retrieve-rag-btn">Retrieve Knowledge</button>
+    <button class="btn ghost" id="auto-run-btn">Auto: Build + Retrieve</button>
+  </div>
+  <div id="qb-errors" class="alert hidden"></div>
+</section>
+
+<section class="panel">
+  <h2>Generated Query</h2>
+  <pre id="primary-query" class="code-block">Run the query builder to see output.</pre>
+
+  <h3>Follow-up Queries</h3>
+  <ul id="follow-up-list" class="ranked-list"></ul>
+
+  <h3>Retrieved Knowledge Chunks</h3>
+  <div id="rag-results" class="rag-results">
+    <p class="muted">No retrieval performed yet.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/query_builder.js') }}"></script>
+{% endblock %}

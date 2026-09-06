@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Disease Detection | AgroVision AI{% endblock %}
+
+{% block header %}
+<header class="page-hero compact">
+  <div class="container header-row">
+    <div>
+      <h1>Plant Disease Detection</h1>
+      <p>Upload a plant leaf image — YOLOv8 classifies disease with confidence scores</p>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block main_class %}container layout-two-col{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <form id="disease-form">
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="image-input" name="image" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+      <div class="upload-placeholder" id="upload-placeholder">
+        <div class="upload-icon">📷</div>
+        <p><strong>Click to upload</strong> or drag & drop</p>
+        <p class="muted">JPG, PNG, WEBP, BMP — max 10 MB</p>
+      </div>
+      <img id="preview-image" class="preview-image hidden" alt="Preview">
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn primary" id="detect-btn" disabled>Analyze Image</button>
+      <button type="button" class="btn ghost" id="clear-btn">Clear</button>
+    </div>
+    <div id="disease-errors" class="alert hidden"></div>
+  </form>
+</section>
+
+<section class="panel results-panel hidden" id="disease-results">
+  <div class="result-header">
+    <p class="eyebrow">Detected Condition</p>
+    <h2 id="disease-name">—</h2>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric-card">
+      <span>Confidence</span>
+      <strong id="disease-confidence">—</strong>
+    </div>
+    <div class="metric-card">
+      <span>Model</span>
+      <strong id="disease-model">—</strong>
+    </div>
+    <div class="metric-card">
+      <span>Image</span>
+      <strong id="disease-filename">—</strong>
+    </div>
+  </div>
+
+  <div class="score-bar-wrap">
+    <div class="score-bar"><div id="disease-bar"></div></div>
+  </div>
+
+  <div class="section-block">
+    <h3>Top 5 Predictions</h3>
+    <ul id="disease-top-list" class="ranked-list"></ul>
+  </div>
+
+  <div class="section-block">
+    <h3>Recommended Next Steps</h3>
+    <ul class="factor-list">
+      <li>Verify diagnosis with a local agronomist or plant pathologist</li>
+      <li>Use the Query Builder to retrieve treatment guidance from the knowledge base</li>
+      <li>Monitor affected plants and isolate if contagious</li>
+    </ul>
+  </div>
+
+  <button type="button" class="btn secondary wide" id="disease-to-query-btn">
+    Search Knowledge Base for Treatment →
+  </button>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/disease_detection.js') }}"></script>
+{% endblock %}

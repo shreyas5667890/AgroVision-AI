@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Crop Recommendation | AgroVision AI{% endblock %}
+
+{% block header %}
+<header class="page-hero compact">
+  <div class="container header-row">
+    <div>
+      <h1>Crop & Soil Recommendation</h1>
+      <p>ML pipeline — enter soil & weather parameters for crop prediction</p>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block main_class %}container layout-two-col{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <form id="crop-form">
+    <div class="section-block">
+      <h2>Soil Parameters</h2>
+      <div class="field-grid">
+        {% for key, field in soil_fields.items() %}
+        <label class="field">
+          <span>{{ field.label }}{% if field.synthetic %} <em class="tag">synthetic</em>{% endif %}</span>
+          <input type="number" step="any" name="{{ key }}" data-feature="{{ key }}" required
+                 min="{{ field.min }}" max="{{ field.max }}"
+                 placeholder="{{ field.min }} – {{ field.max }} {{ field.unit }}">
+          <small>{{ field.description }}</small>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2>Weather / Environment</h2>
+      <div class="field-grid">
+        {% for key, field in weather_fields.items() %}
+        <label class="field">
+          <span>{{ field.label }}{% if field.synthetic %} <em class="tag">synthetic</em>{% endif %}</span>
+          <input type="number" step="any" name="{{ key }}" data-feature="{{ key }}" required
+                 min="{{ field.min }}" max="{{ field.max }}"
+                 placeholder="{{ field.min }} – {{ field.max }} {{ field.unit }}">
+          <small>{{ field.description }}</small>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn primary" id="predict-btn">Predict Crop</button>
+      <button type="button" class="btn ghost" id="sample-btn">Load Sample Input</button>
+    </div>
+    <div id="form-errors" class="alert hidden"></div>
+  </form>
+</section>
+
+<section class="panel results-panel hidden" id="results-panel">
+  <div class="result-header">
+    <p class="eyebrow">Recommended Crop</p>
+    <h2 id="recommended-crop">—</h2>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric-card">
+      <span>Confidence</span>
+      <strong id="confidence-value">—</strong>
+    </div>
+    <div class="metric-card">
+      <span>Suitability Score</span>
+      <strong id="suitability-value">—</strong>
+    </div>
+    <div class="metric-card">
+      <span>Model</span>
+      <strong id="model-name">—</strong>
+    </div>
+  </div>
+
+  <div class="score-bar-wrap">
+    <div class="score-bar"><div id="suitability-bar"></div></div>
+  </div>
+
+  <div class="section-block">
+    <h3>Top 3 Recommendations</h3>
+    <ul id="top-list" class="ranked-list"></ul>
+  </div>
+
+  <div class="section-block">
+    <h3>Why this crop?</h3>
+    <ul id="explanation-list" class="factor-list"></ul>
+  </div>
+
+  <div class="section-block">
+    <h3>Input Summary</h3>
+    <pre id="input-summary" class="code-block"></pre>
+  </div>
+
+  <button type="button" class="btn primary wide" id="query-builder-btn">
+    Generate Agricultural Query →
+  </button>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.AGRO_SAMPLE = {
+    "N": 90, "P": 42, "K": 43, "ph": 6.5,
+    "soil_moisture_pct": 29.4, "organic_carbon_g_kg": 10.3,
+    "electrical_conductivity_dS_m": 0.43, "soil_temperature_c": 20.4,
+    "total_npk": 175, "npk_balance_index": 58.3, "soil_fertility_index": 0.425,
+    "temperature": 25.5, "humidity": 80, "rainfall": 200,
+    "temperature_min_c": 16.1, "temperature_max_c": 26.3,
+    "wind_speed_m_s": 3.1, "solar_radiation_MJ_m2_day": 15.7,
+    "vpd_kPa": 0.43, "reference_et0_mm_day": 4.8
+  };
+</script>
+<script src="{{ url_for('static', filename='js/crop_recommendation.js') }}"></script>
+{% endblock %}
