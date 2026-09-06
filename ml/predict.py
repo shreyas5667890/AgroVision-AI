@@ -44,6 +44,8 @@ class CropRecommendationService:
 
     @property
     def is_available(self) -> bool:
+        if getattr(self, "_load_failed", False):
+            return False
         return (
             self.model_path.exists()
             and self.preprocessor_path.exists()
@@ -52,17 +54,30 @@ class CropRecommendationService:
         )
 
     def load(self) -> None:
-        if not self.is_available:
+        if not (
+            self.model_path.exists()
+            and self.preprocessor_path.exists()
+            and self.metadata_path.exists()
+            and self.label_encoder_path.exists()
+        ):
             raise FileNotFoundError(
                 "Trained model artifacts not found. Run ml/train.py first."
             )
-        self.preprocessor = joblib.load(self.preprocessor_path)
-        self.model = joblib.load(self.model_path)
-        self.label_encoder = joblib.load(self.label_encoder_path)
-        with self.metadata_path.open("r", encoding="utf-8") as handle:
-            self.metadata = json.load(handle)
-        self.feature_names = self.metadata.get("feature_names", FEATURE_COLUMNS)
-        self._loaded = True
+        try:
+            self.preprocessor = joblib.load(self.preprocessor_path)
+            self.model = joblib.load(self.model_path)
+            self.label_encoder = joblib.load(self.label_encoder_path)
+            with self.metadata_path.open("r", encoding="utf-8") as handle:
+                self.metadata = json.load(handle)
+            self.feature_names = self.metadata.get("feature_names", FEATURE_COLUMNS)
+            self._loaded = True
+            self._load_failed = False
+        except Exception as exc:
+            self._load_failed = True
+            self._loaded = False
+            raise RuntimeError(
+                f"Failed to load crop model artifacts ({exc}). Retrain with: python ml/train.py"
+            ) from exc
 
     def _ensure_loaded(self) -> None:
         if not self._loaded:
@@ -266,5 +281,8 @@ def get_crop_service() -> CropRecommendationService:
     if _service is None:
         _service = CropRecommendationService()
         if _service.is_available:
-            _service.load()
+            try:
+                _service.load()
+            except Exception:
+                pass
     return _service

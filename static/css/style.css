@@ -443,3 +443,74 @@ code {
   color: var(--muted);
   font-size: 0.82rem;
 }
+
+/* ── LLM Advisory Components ── */
+.advisory-container {
+  margin-top: 1.5rem;
+  border-top: 2px solid var(--border);
+  padding-top: 1.5rem;
+}
+.advisory-badge {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.advisory-badge.grounded { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.advisory-badge.fallback { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+.advisory-badge.insufficient { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+.advisory-section {
+  margin-bottom: 1.2rem;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+.advisory-section h4 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+  color: var(--primary);
+}
+.advisory-treatment-item {
+  border-left: 3px solid var(--primary);
+  background: #fbfdfb;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.6rem;
+  border-radius: 0 6px 6px 0;
+}
+.advisory-treatment-item strong { display: block; margin-bottom: 0.2rem; color: #2d4f30; }
+.treatment-meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.treatment-pill {
+  display: inline-block;
+  background: #e8f3ea;
+  color: #2e5a32;
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+  margin-right: 0.4rem;
+  font-size: 0.78rem;
+}
+.advisory-alert {
+  background: #fff8e7;
+  border-left: 4px solid #f0ad4e;
+  padding: 0.75rem;
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 1rem;
+  font-size: 0.88rem;
+  color: #8a6d3b;
+}
+.advisory-citation-item {
+  background: #f9fbf9;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.82rem;
+}

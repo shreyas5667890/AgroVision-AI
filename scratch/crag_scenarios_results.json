@@ -1,0 +1,208 @@
+[
+  {
+    "scenario": "Scenario 1: Tomato Early Blight treatment",
+    "input_query": "What are the chemical and organic treatments for Tomato Early Blight?",
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "status": "sufficient_evidence",
+    "attempts": 1,
+    "confidence_score": 0.8453,
+    "was_corrected": false,
+    "rewritten_query": null,
+    "correction_reason": null,
+    "evidence_count": 5,
+    "latency_ms": 25061.82813644409,
+    "trace": [
+      {
+        "attempt": 1,
+        "query": "What are the chemical and organic treatments for Tomato Early Blight?",
+        "candidate_count": 5,
+        "relevance_score": 0.8453,
+        "relevant": true,
+        "signals": {
+          "query_relevance": 0.6,
+          "crop_match": 1.0,
+          "disease_match": 1.0,
+          "context_match": 1.0,
+          "source_quality": 1.0,
+          "reranker_score": 0.4534
+        },
+        "reason": "Evidence relevance score (0.845) meets threshold (0.600). Strong crop alignment verified. Disease/pathology matches inquiry.",
+        "action": "accepted",
+        "top_evidence_preview": [
+          "Tomato is affected by Early Blight.",
+          "Lasso 2.0 lit/ha plus one hand weeding results in controlling weeds from the ini"
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "Scenario 2: Tomato Early Blight symptoms",
+    "input_query": "What are the visual leaf symptoms of Tomato Early Blight?",
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "status": "sufficient_evidence",
+    "attempts": 1,
+    "confidence_score": 0.9099,
+    "was_corrected": false,
+    "rewritten_query": null,
+    "correction_reason": null,
+    "evidence_count": 5,
+    "latency_ms": 249.17888641357422,
+    "trace": [
+      {
+        "attempt": 1,
+        "query": "What are the visual leaf symptoms of Tomato Early Blight?",
+        "candidate_count": 5,
+        "relevance_score": 0.9099,
+        "relevant": true,
+        "signals": {
+          "query_relevance": 0.7,
+          "crop_match": 1.0,
+          "disease_match": 1.0,
+          "context_match": 1.0,
+          "source_quality": 1.0,
+          "reranker_score": 0.8491
+        },
+        "reason": "Evidence relevance score (0.910) meets threshold (0.600). Strong crop alignment verified. Disease/pathology matches inquiry.",
+        "action": "accepted",
+        "top_evidence_preview": [
+          "Tomato is affected by Early Blight.",
+          "Tomato is affected by Buck Eye Rot."
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "Scenario 3: Corn Turcicum Leaf Blight pathogen",
+    "input_query": "What causal organism or pathogen causes Turcicum Leaf Blight in Corn?",
+    "crop": "Corn",
+    "disease": "Turcicum Leaf Blight",
+    "status": "sufficient_evidence",
+    "attempts": 1,
+    "confidence_score": 0.8709,
+    "was_corrected": false,
+    "rewritten_query": null,
+    "correction_reason": null,
+    "evidence_count": 5,
+    "latency_ms": 192.12603569030762,
+    "trace": [
+      {
+        "attempt": 1,
+        "query": "What causal organism or pathogen causes Turcicum Leaf Blight in Corn?",
+        "candidate_count": 5,
+        "relevance_score": 0.8709,
+        "relevant": true,
+        "signals": {
+          "query_relevance": 0.5,
+          "crop_match": 1.0,
+          "disease_match": 1.0,
+          "context_match": 1.0,
+          "source_quality": 1.0,
+          "reranker_score": 0.959
+        },
+        "reason": "Evidence relevance score (0.871) meets threshold (0.600). Strong crop alignment verified. Disease/pathology matches inquiry.",
+        "action": "accepted",
+        "top_evidence_preview": [
+          "Corn is affected by Turcicum Leaf Blight.",
+          "18 INTEGRATED PEST MANAGEMENT PACKAGE FOR MAIZE 6. Crop Stage wise Integrated Pe"
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "Scenario 4: Tomato soil suitability",
+    "input_query": "What soil conditions, pH range, and drainage are suitable for Tomato cultivation?",
+    "crop": "Tomato",
+    "disease": null,
+    "status": "sufficient_evidence",
+    "attempts": 1,
+    "confidence_score": 0.8735,
+    "was_corrected": false,
+    "rewritten_query": null,
+    "correction_reason": null,
+    "evidence_count": 5,
+    "latency_ms": 214.7071361541748,
+    "trace": [
+      {
+        "attempt": 1,
+        "query": "What soil conditions, pH range, and drainage are suitable for Tomato cultivation?",
+        "candidate_count": 5,
+        "relevance_score": 0.8735,
+        "relevant": true,
+        "signals": {
+          "query_relevance": 0.7357,
+          "crop_match": 1.0,
+          "disease_match": 0.7,
+          "context_match": 1.0,
+          "source_quality": 1.0,
+          "reranker_score": 0.9954
+        },
+        "reason": "Evidence relevance score (0.873) meets threshold (0.600). Strong crop alignment verified.",
+        "action": "accepted",
+        "top_evidence_preview": [
+          "e exceeds 35\u00b0C or goes down to 15.5\u00b0C ther e is a significant inhibition of ripe",
+          "Tomato grows in Well-drained loam."
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "Scenario 5: Rice Brown Spot symptoms (Negative / Edge case)",
+    "input_query": "What are the symptoms and pathogen for Rice Brown Spot disease?",
+    "crop": "Rice",
+    "disease": "Brown Spot",
+    "status": "insufficient_evidence",
+    "attempts": 2,
+    "confidence_score": 0.5075,
+    "was_corrected": true,
+    "rewritten_query": "Rice Brown Spot diagnostic symptoms, leaf spots, lesions, pathogen signs, and early detection (disease)",
+    "correction_reason": "Rewrote query to explicitly align with crop='rice', disease='Brown Spot', and intent='disease_symptoms'.",
+    "evidence_count": 5,
+    "latency_ms": 424.99732971191406,
+    "trace": [
+      {
+        "attempt": 1,
+        "query": "What are the symptoms and pathogen for Rice Brown Spot disease?",
+        "candidate_count": 5,
+        "relevance_score": 0.3783,
+        "relevant": false,
+        "signals": {
+          "query_relevance": 0.5333,
+          "crop_match": 0.1,
+          "disease_match": 0.1,
+          "context_match": 1.0,
+          "source_quality": 1.0,
+          "reranker_score": 0.0
+        },
+        "reason": "Evidence relevance score (0.378) is below threshold (0.600). Crop mismatch or missing crop-specific guidance. Target disease not adequately represented in top evidence. Low Cross-Encoder neural relevance.",
+        "action": "rewritten",
+        "top_evidence_preview": [
+          "aximum yield. Among the factors adversely affecting productivity, ubiquitous pre",
+          "1 INTEGRATED PEST MANAGEMENT PACKAGE FOR MAIZE 1. INTRODUCTION Maize (Zea mays L"
+        ]
+      },
+      {
+        "attempt": 2,
+        "query": "Rice Brown Spot diagnostic symptoms, leaf spots, lesions, pathogen signs, and early detection (disease)",
+        "candidate_count": 5,
+        "relevance_score": 0.5075,
+        "relevant": false,
+        "signals": {
+          "query_relevance": 0.35,
+          "crop_match": 0.8,
+          "disease_match": 0.1,
+          "context_match": 1.0,
+          "source_quality": 1.0,
+          "reranker_score": 0.0
+        },
+        "reason": "Evidence relevance score (0.508) is below threshold (0.600). Target disease not adequately represented in top evidence. Evidence does not address requested inquiry intent. Low Cross-Encoder neural relevance.",
+        "action": "exhausted",
+        "top_evidence_preview": [
+          "145 PACKAGE OF PRACTICES FOR VEGETABLE CROPS 2016 Directorate of Extension Sher-",
+          "1 INTEGRATED PEST MANAGEMENT PACKAGE FOR MAIZE 1. INTRODUCTION Maize (Zea mays L"
+        ]
+      }
+    ]
+  }
+]

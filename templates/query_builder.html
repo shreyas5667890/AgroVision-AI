@@ -24,6 +24,7 @@
     <button class="btn primary" id="generate-query-btn">Build Query</button>
     <button class="btn secondary" id="retrieve-rag-btn">Retrieve Knowledge</button>
     <button class="btn ghost" id="auto-run-btn">Auto: Build + Retrieve</button>
+    <button class="btn accent" id="generate-advisory-btn">Generate Advisory</button>
   </div>
   <div id="qb-errors" class="alert hidden"></div>
 </section>
@@ -38,6 +39,63 @@
   <h3>Retrieved Knowledge Chunks</h3>
   <div id="rag-results" class="rag-results">
     <p class="muted">No retrieval performed yet.</p>
+  </div>
+</section>
+
+<section class="panel full-width hidden" id="advisory-panel">
+  <div class="header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h2>Grounded Agricultural Advisory</h2>
+    <div id="advisory-status-badge" class="advisory-badge grounded">Grounded</div>
+  </div>
+
+  <div id="advisory-loading" class="muted hidden">Synthesizing evidence-grounded response...</div>
+
+  <div id="advisory-content">
+    <div class="metric-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 1rem;">
+      <div class="metric-card">
+        <span>Target Crop</span>
+        <strong id="adv-crop">-</strong>
+      </div>
+      <div class="metric-card">
+        <span>Predicted Disease</span>
+        <strong id="adv-disease">-</strong>
+      </div>
+      <div class="metric-card">
+        <span>Model Confidence</span>
+        <strong id="adv-confidence">-</strong>
+      </div>
+      <div class="metric-card">
+        <span>Pathogen Cause</span>
+        <strong id="adv-cause">-</strong>
+      </div>
+    </div>
+
+    <div id="adv-uncertainty-alert" class="advisory-alert hidden"></div>
+
+    <div class="advisory-section">
+      <h4>Clinical Symptoms</h4>
+      <ul id="adv-symptoms" class="ranked-list"></ul>
+    </div>
+
+    <div class="advisory-section">
+      <h4>Evidence-Grounded Treatments</h4>
+      <div id="adv-treatments"></div>
+    </div>
+
+    <div class="advisory-section">
+      <h4>Prevention & Agronomic Management</h4>
+      <ul id="adv-prevention" class="ranked-list"></ul>
+    </div>
+
+    <div class="advisory-section">
+      <h4>Verified Knowledge Base Citations</h4>
+      <div id="adv-citations"></div>
+    </div>
+
+    <div class="advisory-section">
+      <h4>Raw JSON Payload</h4>
+      <pre id="adv-raw-json" class="code-block" style="max-height: 250px;"></pre>
+    </div>
   </div>
 </section>
 {% endblock %}

@@ -133,21 +133,26 @@ form.addEventListener("submit", async (e) => {
 
 queryBtn.addEventListener("click", () => {
   if (!latestResult) return;
-  const disease = window.AgroApp.formatDiseaseLabel(latestResult.predicted_disease);
+  const parts = latestResult.predicted_disease.split("___");
+  const rawCrop = parts[0] ? parts[0].replace(/__/g, " ").replace(/_/g, " ").trim() : null;
+  const rawDis = parts[1] ? parts[1].replace(/_/g, " ").trim() : latestResult.predicted_disease;
+
   const payload = {
-    crop: disease.split(" — ")[0] || disease,
-    confidence: latestResult.confidence,
-    top_alternatives: latestResult.top_predictions.slice(1, 3).map((p) => p.disease),
-    soil: {},
-    weather: {},
-    important_features: ["image_analysis", "disease_classification"],
     context_type: "disease_detection",
-    predicted_disease: latestResult.predicted_disease,
+    current_crop: rawCrop,
+    detected_disease: rawDis,
+    disease_predictions: latestResult.top_predictions.map((p) => ({
+      disease: p.disease,
+      confidence: p.confidence,
+    })),
+    user_question: "What are the causes, symptoms, and treatment options?",
+    soil: null,
+    weather: null,
+    location: null,
+    season: null,
+    growth_stage: null,
+    recommended_crop: null,
   };
-  sessionStorage.setItem("agro_ml_payload", JSON.stringify(payload));
-  sessionStorage.setItem(
-    "agro_auto_query",
-    `What are the causes, symptoms, and treatment options for ${disease}?`
-  );
+  sessionStorage.setItem("agro_ml_payload", JSON.stringify(payload, null, 2));
   window.location.href = "/query-builder";
 });

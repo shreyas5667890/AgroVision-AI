@@ -107,6 +107,14 @@ sampleBtn.addEventListener("click", () => {
 
 queryBuilderBtn.addEventListener("click", () => {
   if (!latestPrediction) return;
-  sessionStorage.setItem("agro_ml_payload", JSON.stringify(latestPrediction.query_builder_payload));
+  const payload = {
+    ...latestPrediction.query_builder_payload,
+    context_type: "crop_recommendation",
+    recommended_crop: latestPrediction.recommended_crop,
+    current_crop: null,
+    disease_predictions: [],
+    user_question: "Provide practical cultivation and nutrient management guidance.",
+  };
+  sessionStorage.setItem("agro_ml_payload", JSON.stringify(payload, null, 2));
   window.location.href = "/query-builder";
 });

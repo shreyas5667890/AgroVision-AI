@@ -1,0 +1,366 @@
+[
+  {
+    "scenario": "Scenario 1: Tomato Early Blight treatment",
+    "query": "What are the chemical and organic treatments for Tomato Early Blight?",
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "status": "partially_verified",
+    "crag_status": "sufficient_evidence",
+    "crag_confidence": 0.8453,
+    "total_candidates": 5,
+    "verified_count": 3,
+    "rejected_count": 2,
+    "duplicate_count": 0,
+    "conflict_count": 4,
+    "top_verified": {
+      "candidate_id": "graph_tomato_has_disease_early_blight_33",
+      "chunk_id": null,
+      "content": "Tomato is affected by Early Blight.",
+      "verified": true,
+      "relevance_score": 0.8453,
+      "retrieval_score": 0.25,
+      "reranker_score": -0.1868,
+      "source_type": [
+        "graph"
+      ],
+      "source": "pop-vegetable.pdf",
+      "document_id": "doc_69b1fe431995422c",
+      "page": 33,
+      "potential_conflict": true,
+      "graph_document_agreement": false,
+      "validation_reasons": [],
+      "provenance": {
+        "document_id": "doc_69b1fe431995422c",
+        "source": "pop-vegetable.pdf",
+        "page": 33,
+        "organization": "Directorate of Extension, SKUAST-Jammu",
+        "raw_evidence": "Tomato: Early Blight: (Alternaria solani)"
+      },
+      "metadata": {
+        "document_metadata": {
+          "document_id": "doc_69b1fe431995422c",
+          "source": "pop-vegetable.pdf",
+          "organization": "Directorate of Extension, SKUAST-Jammu",
+          "page": 33,
+          "crop": "Tomato",
+          "disease": "Early Blight"
+        },
+        "provenance": {
+          "document_id": "doc_69b1fe431995422c",
+          "source": "pop-vegetable.pdf",
+          "page": 33,
+          "organization": "Directorate of Extension, SKUAST-Jammu",
+          "raw_evidence": "Tomato: Early Blight: (Alternaria solani)"
+        },
+        "source_scores": {
+          "graph": 1.0
+        },
+        "normalized_scores": {
+          "graph": 1.0
+        },
+        "subject": "Tomato",
+        "relationship": "HAS_DISEASE",
+        "object": "Early Blight",
+        "fact": "Tomato HAS_DISEASE Early Blight"
+      }
+    },
+    "rejected_reasons": [
+      "disease_mismatch"
+    ],
+    "provenance": {
+      "sources": [
+        "pop-vegetable.pdf"
+      ],
+      "source_types": [
+        "graph",
+        "vector"
+      ],
+      "documents": [
+        "doc_69b1fe431995422c"
+      ]
+    },
+    "latency_ms": 15864.31884765625
+  },
+  {
+    "scenario": "Scenario 2: Tomato Early Blight symptoms",
+    "query": "What are the visual leaf symptoms of Tomato Early Blight?",
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "status": "partially_verified",
+    "crag_status": "sufficient_evidence",
+    "crag_confidence": 0.9099,
+    "total_candidates": 5,
+    "verified_count": 2,
+    "rejected_count": 3,
+    "duplicate_count": 0,
+    "conflict_count": 3,
+    "top_verified": {
+      "candidate_id": "graph_tomato_has_disease_early_blight_33",
+      "chunk_id": null,
+      "content": "Tomato is affected by Early Blight.",
+      "verified": true,
+      "relevance_score": 0.9099,
+      "retrieval_score": 0.25,
+      "reranker_score": 1.7279,
+      "source_type": [
+        "graph"
+      ],
+      "source": "pop-vegetable.pdf",
+      "document_id": "doc_69b1fe431995422c",
+      "page": 33,
+      "potential_conflict": true,
+      "graph_document_agreement": false,
+      "validation_reasons": [],
+      "provenance": {
+        "document_id": "doc_69b1fe431995422c",
+        "source": "pop-vegetable.pdf",
+        "page": 33,
+        "organization": "Directorate of Extension, SKUAST-Jammu",
+        "raw_evidence": "Tomato: Early Blight: (Alternaria solani)"
+      },
+      "metadata": {
+        "document_metadata": {
+          "document_id": "doc_69b1fe431995422c",
+          "source": "pop-vegetable.pdf",
+          "organization": "Directorate of Extension, SKUAST-Jammu",
+          "page": 33,
+          "crop": "Tomato",
+          "disease": "Early Blight"
+        },
+        "provenance": {
+          "document_id": "doc_69b1fe431995422c",
+          "source": "pop-vegetable.pdf",
+          "page": 33,
+          "organization": "Directorate of Extension, SKUAST-Jammu",
+          "raw_evidence": "Tomato: Early Blight: (Alternaria solani)"
+        },
+        "source_scores": {
+          "graph": 1.0
+        },
+        "normalized_scores": {
+          "graph": 1.0
+        },
+        "subject": "Tomato",
+        "relationship": "HAS_DISEASE",
+        "object": "Early Blight",
+        "fact": "Tomato HAS_DISEASE Early Blight"
+      }
+    },
+    "rejected_reasons": [
+      "disease_mismatch"
+    ],
+    "provenance": {
+      "sources": [
+        "pop-vegetable.pdf"
+      ],
+      "source_types": [
+        "graph",
+        "vector"
+      ],
+      "documents": [
+        "doc_69b1fe431995422c"
+      ]
+    },
+    "latency_ms": 205.83748817443848
+  },
+  {
+    "scenario": "Scenario 3: Corn Turcicum Leaf Blight pathogen",
+    "query": "What causal organism or pathogen causes Turcicum Leaf Blight in Corn?",
+    "crop": "Corn",
+    "disease": "Turcicum Leaf Blight",
+    "status": "partially_verified",
+    "crag_status": "sufficient_evidence",
+    "crag_confidence": 0.8709,
+    "total_candidates": 5,
+    "verified_count": 2,
+    "rejected_count": 3,
+    "duplicate_count": 0,
+    "conflict_count": 4,
+    "top_verified": {
+      "candidate_id": "graph_corn_has_disease_turcicum_leaf_blight_12",
+      "chunk_id": null,
+      "content": "Corn is affected by Turcicum Leaf Blight.",
+      "verified": true,
+      "relevance_score": 0.8709,
+      "retrieval_score": 0.25,
+      "reranker_score": 3.1513,
+      "source_type": [
+        "graph"
+      ],
+      "source": "Maize.pdf",
+      "document_id": "doc_14544b23523136d2",
+      "page": 12,
+      "potential_conflict": true,
+      "graph_document_agreement": false,
+      "validation_reasons": [],
+      "provenance": {
+        "document_id": "doc_14544b23523136d2",
+        "source": "Maize.pdf",
+        "page": 12,
+        "organization": "DPPQ&S / NIPHM / NCIPM, Ministry of Agriculture & Farmers Welfare, GoI",
+        "raw_evidence": "1. Turcicum leaf blight (TLB): Exserohilum turcicum (Pass) leon. & Sugs."
+      },
+      "metadata": {
+        "document_metadata": {
+          "document_id": "doc_14544b23523136d2",
+          "source": "Maize.pdf",
+          "organization": "DPPQ&S / NIPHM / NCIPM, Ministry of Agriculture & Farmers Welfare, GoI",
+          "page": 12,
+          "crop": "Corn",
+          "disease": "Turcicum Leaf Blight"
+        },
+        "provenance": {
+          "document_id": "doc_14544b23523136d2",
+          "source": "Maize.pdf",
+          "page": 12,
+          "organization": "DPPQ&S / NIPHM / NCIPM, Ministry of Agriculture & Farmers Welfare, GoI",
+          "raw_evidence": "1. Turcicum leaf blight (TLB): Exserohilum turcicum (Pass) leon. & Sugs."
+        },
+        "source_scores": {
+          "graph": 1.0
+        },
+        "normalized_scores": {
+          "graph": 1.0
+        },
+        "subject": "Corn",
+        "relationship": "HAS_DISEASE",
+        "object": "Turcicum Leaf Blight",
+        "fact": "Corn HAS_DISEASE Turcicum Leaf Blight"
+      }
+    },
+    "rejected_reasons": [
+      "disease_mismatch"
+    ],
+    "provenance": {
+      "sources": [
+        "Maize.pdf"
+      ],
+      "source_types": [
+        "bm25",
+        "graph",
+        "vector"
+      ],
+      "documents": [
+        "doc_14544b23523136d2"
+      ]
+    },
+    "latency_ms": 193.18294525146484
+  },
+  {
+    "scenario": "Scenario 4: Tomato soil suitability",
+    "query": "What soil conditions, pH range, and drainage are suitable for Tomato cultivation?",
+    "crop": "Tomato",
+    "disease": null,
+    "status": "verified",
+    "crag_status": "sufficient_evidence",
+    "crag_confidence": 0.8735,
+    "total_candidates": 5,
+    "verified_count": 5,
+    "rejected_count": 0,
+    "duplicate_count": 0,
+    "conflict_count": 0,
+    "top_verified": {
+      "candidate_id": "chk_doc_69b1fe431995422c_0032",
+      "chunk_id": "chk_doc_69b1fe431995422c_0032",
+      "content": "e exceeds 35\u00b0C or goes down to 15.5\u00b0C ther e is a significant inhibition of ripening. It cannot be grown successfully in regions of higher rainfall. Soil The tomato grows on all types of soils from light sandy to heavy clay. Soil which is well- drained, fairly light, fertile, organic matter rich with a fair soil water holding capacity is ideal. For early crop, a sandy loam soil is the best. Tomato does well in soil reaction from pH 6.0 to 7.0. It is moderately tolerant to acid soils (pH 5.5). Varieties Open pollinated Pusa Ruby: This is an early maturing variety de veloped by IAR1, New Delhi; derived through selection from the cross Sioux x Improved Meeruthi. Plants are indeterminate (80-85 cm), spreading and hardy with fewer branches. Fruits are flattish round, sma ll-medium, uniform red, slightly lobed (4-5 locules) and acidic; suita ble for processing; suitable for cultivation during autumn, winter and spring-summer seasons; gives an average yield of 30 t/ha. Pusa-12",
+      "verified": true,
+      "relevance_score": 0.8735,
+      "retrieval_score": 0.2354,
+      "reranker_score": 5.381,
+      "source_type": [
+        "vector"
+      ],
+      "source": "pop-vegetable.pdf",
+      "document_id": "doc_69b1fe431995422c",
+      "page": 11,
+      "potential_conflict": false,
+      "graph_document_agreement": false,
+      "validation_reasons": [],
+      "provenance": {
+        "document_id": "doc_69b1fe431995422c",
+        "source": "pop-vegetable.pdf",
+        "page": 11,
+        "organization": "Directorate of Extension, SKUAST-Jammu",
+        "raw_evidence": "e exceeds 35\u00b0C or goes down to 15.5\u00b0C ther e is a significant inhibition of ripening. It \ncannot be grown successfully in regions of higher rainfall. \nSoil \n The tomato grows on all types of soils fro"
+      },
+      "metadata": {
+        "page": 11,
+        "crop_name": "Vegetables",
+        "organization": "Directorate of Extension, SKUAST-Jammu",
+        "document_id": "doc_69b1fe431995422c",
+        "crop": "multicrop",
+        "disease": "multiple",
+        "topic": "cultivation_practices",
+        "path": "data/knowledge_base/General/pop-vegetable.pdf",
+        "year": "2016",
+        "document_title": "Package of Practices for Vegetable Crops",
+        "chunk": 32,
+        "source": "pop-vegetable.pdf",
+        "document_metadata": {
+          "document_id": "doc_69b1fe431995422c",
+          "document_title": "Package of Practices for Vegetable Crops",
+          "source": "pop-vegetable.pdf",
+          "organization": "Directorate of Extension, SKUAST-Jammu",
+          "year": "2016",
+          "page": 11,
+          "crop": "multicrop",
+          "disease": "multiple",
+          "topic": "cultivation_practices"
+        },
+        "provenance": {
+          "document_id": "doc_69b1fe431995422c",
+          "source": "pop-vegetable.pdf",
+          "page": 11,
+          "organization": "Directorate of Extension, SKUAST-Jammu",
+          "raw_evidence": "e exceeds 35\u00b0C or goes down to 15.5\u00b0C ther e is a significant inhibition of ripening. It \ncannot be grown successfully in regions of higher rainfall. \nSoil \n The tomato grows on all types of soils fro"
+        },
+        "source_scores": {
+          "vector": 0.5391
+        },
+        "normalized_scores": {
+          "vector": 0.5231
+        }
+      }
+    },
+    "rejected_reasons": [],
+    "provenance": {
+      "sources": [
+        "pop-vegetable.pdf"
+      ],
+      "source_types": [
+        "graph",
+        "vector"
+      ],
+      "documents": [
+        "doc_69b1fe431995422c"
+      ]
+    },
+    "latency_ms": 211.42840385437012
+  },
+  {
+    "scenario": "Scenario 5: Rice Brown Spot symptoms (Negative / Edge case)",
+    "query": "What are the symptoms and pathogen for Rice Brown Spot disease?",
+    "crop": "Rice",
+    "disease": "Brown Spot",
+    "status": "insufficient_evidence",
+    "crag_status": "insufficient_evidence",
+    "crag_confidence": 0.5075,
+    "total_candidates": 5,
+    "verified_count": 0,
+    "rejected_count": 5,
+    "duplicate_count": 0,
+    "conflict_count": 0,
+    "top_verified": null,
+    "rejected_reasons": [
+      "crop_mismatch",
+      "disease_mismatch",
+      "low_relevance"
+    ],
+    "provenance": {
+      "sources": [],
+      "source_types": [],
+      "documents": []
+    },
+    "latency_ms": 417.0496463775635
+  }
+]

@@ -1,0 +1,349 @@
+[
+  {
+    "scenario": "Scenario 1: Tomato Early Blight (High Confidence ML Prediction 0.92)",
+    "response": {
+      "crop": "Tomato",
+      "predicted_disease": "Tomato Early Blight",
+      "confidence": 0.92,
+      "alternative_predictions": [
+        {
+          "disease": "Tomato Late Blight",
+          "confidence": 0.05
+        },
+        {
+          "disease": "Tomato Healthy",
+          "confidence": 0.02
+        }
+      ],
+      "explanation": "Foliar infection affecting Tomato documented in verified agricultural evidence.",
+      "symptoms": [],
+      "cause": null,
+      "why_it_may_occur": "Pathogen thrives under warm temperatures and prolonged leaf wetness or high relative humidity.",
+      "treatment": [
+        {
+          "treatment": "Apply approved fungicidal spray as specified in field guidelines",
+          "chemical": null,
+          "dosage": "Not specified in verified evidence",
+          "source": "pop-vegetable.pdf (Page 33)"
+        }
+      ],
+      "prevention": [
+        "Plant resistant or tolerant certified seed varieties"
+      ],
+      "crop_management": [
+        "Apply organic or plastic mulch to prevent soil splashing onto foliage"
+      ],
+      "uncertainty": "Diagnosis based on verified knowledge base evidence.",
+      "evidence": [
+        {
+          "source": "pop-vegetable.pdf",
+          "document_id": "doc_69b1fe431995422c",
+          "page": 33,
+          "content": "Tomato is affected by Early Blight.",
+          "source_type": [
+            "graph"
+          ]
+        },
+        {
+          "source": "pop-vegetable.pdf",
+          "document_id": "doc_69b1fe431995422c",
+          "page": 18,
+          "content": "nvironmental (temperature and moisture) and nutritional (nitrogen) factors become limiting for proper pollination, fertiliza tion and development of internal tissues of the fruits. High soil moisture and more nitrogen may resu lt in more puffy fruits. This disorder is also said to be varietal character. Control measures \u0083 Always avoid overwatering of the tomato crop. \u0083 Apply Jess nitrogen during short days and lo w light intensity than when grown under long days and high light intensity. \u0083 Locate for resistant varieties in the region where this disorder is known to be serious \u0083 Irrigate crop very lightly and increase the interval of irrigation so that high moisture conditions are avoided. Cat face The damaged fruits are distinguished by the distortion of the blossom end rot and have ridges, furrows, indentations and blotches. Control measures \u0083 Grow resistant varieties \u0083 Provide normal growing conditions.",
+          "source_type": [
+            "graph"
+          ]
+        },
+        {
+          "source": "pop-vegetable.pdf",
+          "document_id": "doc_69b1fe431995422c",
+          "page": 14,
+          "content": "Lasso 2.0 lit/ha plus one hand weeding results in controlling weeds from the initial stage of crop growth and yield. 3. Metribuzin (Sencor) 0.5 kg/ha or alachlor 2. 3 kg/ha plus one hand weeding proved most effective. 4. Treflan (Trifluralin) at the rate of 25 kg/ha was effective in controlling the weeds of tomato for about two-and-a-half months. Plant Growth Regulators Spray of gibberellic acid (50 ppm) at the fruit-setting stage increased the ascorbic acid content. The application of GA3 at 25 ppm proved most effective for improving the quality and yield of tomato fruits when sprayed on plants at flower initiation stage. Mulching Occasionally tomatoes are mulched with straw when the plants are 30-40 cm high. Mulching keeps vines and fruits away from touching the soil and reduces the pre harvest losses of fruits due to fruit rot. It helps to conserve soil moisture and checks growth of weeds besides lessen the incidence of blossom-end-rot and cracking. Pruning and",
+          "source_type": [
+            "graph"
+          ]
+        },
+        {
+          "source": "pop-vegetable.pdf",
+          "document_id": "doc_69b1fe431995422c",
+          "page": 17,
+          "content": "he crop \u0083 Use resistant varieties like Sioux, Punjab Chuhara, Roma and Pusa Ruby \u0083 Avoid staking of tomatoes during summer season. \u0083 Spray borax at 0.3 to 0.4 per cent on tomato seedlings in nursery just before transplanting and repeat the spray 3 to 5 weeks after transplanting and the third spray may be done after the same interval if needed Flower drop and poor fruit-setting Flower drop and poor fruit-set in tomato is a common problem. It is due to imbalance supply of nutrition, incorrect method and time of appli cation; abnormal weather conditions in that both the low and high temperatures affect fruit-set adversely and enhance flower drop. It has been reported that night temperature below 13\u00b0C a nd day temperature above 38\u00b0C cause flower drop and poor fruit-set in tomato. Hot dry winds and hi gh light intensity are also responsible for poor",
+          "source_type": [
+            "graph"
+          ]
+        },
+        {
+          "source": "pop-vegetable.pdf",
+          "document_id": "doc_69b1fe431995422c",
+          "page": 128,
+          "content": "7 days to regulate the supply of fruits in the market is recommended as per the schedule mentioned below: 40 days old seedlings of tomato, brinjal and capsicum raised under low cost poly arc tunnels/ thatch houses during intense cold conditions of D ecember can also be transplanted in the month of January in trenches for production of early crops. Irrigation Initially the young seedlings for their establis hment are watered with fountain bucket and there after roots extend to exploit nutrients and moisture from below the trenches through capillary action where surface water is not availa ble. Under irrigated conditions irrigation is applied as per the requirement of the crop. It is always advisable to apply light irrigation to the trench growing crops to avoid damage to the crops by anoxia or hypoxia conditions Orientation of wind breakers In Northern India where winter temperature dips down to 1\u00b0C during December and January, the young plants are protected against fro",
+          "source_type": [
+            "graph"
+          ]
+        }
+      ],
+      "validation_status": "grounded",
+      "latency_ms": 2.77,
+      "errors": {},
+      "raw_generation": "{\n  \"crop\": \"Tomato\",\n  \"predicted_disease\": \"Tomato Early Blight\",\n  \"confidence\": 0.92,\n  \"alternative_predictions\": [\n    {\n      \"disease\": \"Tomato Late Blight\",\n      \"confidence\": 0.05\n    },\n    {\n      \"disease\": \"Tomato Healthy\",\n      \"confidence\": 0.02\n    }\n  ],\n  \"explanation\": \"Foliar infection affecting Tomato documented in verified agricultural evidence.\",\n  \"symptoms\": [],\n  \"cause\": null,\n  \"why_it_may_occur\": \"Pathogen thrives under warm temperatures and prolonged leaf wetness or high relative humidity.\",\n  \"treatment\": [\n    {\n      \"treatment\": \"Apply approved fungicidal spray as specified in field guidelines\",\n      \"chemical\": null,\n      \"dosage\": \"Not specified in verified evidence\",\n      \"source\": \"pop-vegetable.pdf (Page 33)\"\n    }\n  ],\n  \"prevention\": [\n    \"Plant resistant or tolerant certified seed varieties\"\n  ],\n  \"crop_management\": [\n    \"Apply organic or plastic mulch to prevent soil splashing onto foliage\"\n  ],\n  \"uncertainty\": \"Diagnosis based on verified knowledge base evidence.\",\n  \"evidence\": [\n    {\n      \"source\": \"pop-vegetable.pdf\",\n      \"document_id\": \"doc_69b1fe431995422c\",\n      \"page\": 33,\n      \"content\": \"Tomato is affected by Early Blight.\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    },\n    {\n      \"source\": \"pop-vegetable.pdf\",\n      \"document_id\": \"doc_69b1fe431995422c\",\n      \"page\": 18,\n      \"content\": \"nvironmental (temperature and moisture) and nutritional (nitrogen) factors become limiting for proper pollination, fertiliza tion and development of internal tissues of the fruits. High soil moisture and more nitrogen may resu lt in more puffy fruits. This disorder is also said to be varietal character. Control measures \\u0083 Always avoid overwatering of the tomato crop. \\u0083 Apply Jess nitrogen during short days and lo w light intensity than when grown under long days and high light intensity. \\u0083 Locate for resistant varieties in the region where this disorder is known to be serious \\u0083 Irrigate crop very lightly and increase the interval of irrigation so that high moisture conditions are avoided. Cat face The damaged fruits are distinguished by the distortion of the blossom end rot and have ridges, furrows, indentations and blotches. Control measures \\u0083 Grow resistant varieties \\u0083 Provide normal growing conditions.\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    },\n    {\n      \"source\": \"pop-vegetable.pdf\",\n      \"document_id\": \"doc_69b1fe431995422c\",\n      \"page\": 14,\n      \"content\": \"Lasso 2.0 lit/ha plus one hand weeding results in controlling weeds from the initial stage of crop growth and yield. 3. Metribuzin (Sencor) 0.5 kg/ha or alachlor 2. 3 kg/ha plus one hand weeding proved most effective. 4. Treflan (Trifluralin) at the rate of 25 kg/ha was effective in controlling the weeds of tomato for about two-and-a-half months. Plant Growth Regulators Spray of gibberellic acid (50 ppm) at the fruit-setting stage increased the ascorbic acid content. The application of GA3 at 25 ppm proved most effective for improving the quality and yield of tomato fruits when sprayed on plants at flower initiation stage. Mulching Occasionally tomatoes are mulched with straw when the plants are 30-40 cm high. Mulching keeps vines and fruits away from touching the soil and reduces the pre harvest losses of fruits due to fruit rot. It helps to conserve soil moisture and checks growth of weeds besides lessen the incidence of blossom-end-rot and cracking. Pruning and\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    },\n    {\n      \"source\": \"pop-vegetable.pdf\",\n      \"document_id\": \"doc_69b1fe431995422c\",\n      \"page\": 17,\n      \"content\": \"he crop \\u0083 Use resistant varieties like Sioux, Punjab Chuhara, Roma and Pusa Ruby \\u0083 Avoid staking of tomatoes during summer season. \\u0083 Spray borax at 0.3 to 0.4 per cent on tomato seedlings in nursery just before transplanting and repeat the spray 3 to 5 weeks after transplanting and the third spray may be done after the same interval if needed Flower drop and poor fruit-setting Flower drop and poor fruit-set in tomato is a common problem. It is due to imbalance supply of nutrition, incorrect method and time of appli cation; abnormal weather conditions in that both the low and high temperatures affect fruit-set adversely and enhance flower drop. It has been reported that night temperature below 13\\u00b0C a nd day temperature above 38\\u00b0C cause flower drop and poor fruit-set in tomato. Hot dry winds and hi gh light intensity are also responsible for poor\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    },\n    {\n      \"source\": \"pop-vegetable.pdf\",\n      \"document_id\": \"doc_69b1fe431995422c\",\n      \"page\": 128,\n      \"content\": \"7 days to regulate the supply of fruits in the market is recommended as per the schedule mentioned below: 40 days old seedlings of tomato, brinjal and capsicum raised under low cost poly arc tunnels/ thatch houses during intense cold conditions of D ecember can also be transplanted in the month of January in trenches for production of early crops. Irrigation Initially the young seedlings for their establis hment are watered with fountain bucket and there after roots extend to exploit nutrients and moisture from below the trenches through capillary action where surface water is not availa ble. Under irrigated conditions irrigation is applied as per the requirement of the crop. It is always advisable to apply light irrigation to the trench growing crops to avoid damage to the crops by anoxia or hypoxia conditions Orientation of wind breakers In Northern India where winter temperature dips down to 1\\u00b0C during December and January, the young plants are protected against fro\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    }\n  ]\n}",
+      "metadata": {
+        "query": "treatment for early blight on tomato",
+        "evidence_status": "verified",
+        "verified_evidence_count": 5,
+        "rejected_evidence_count": 0,
+        "conflicts_count": 0,
+        "total_latency_ms": 18656.53,
+        "generation_latency_ms": 2.77,
+        "validation_status": "grounded"
+      }
+    }
+  },
+  {
+    "scenario": "Scenario 2: Tomato Early Blight (Symptoms and Management)",
+    "response": {
+      "crop": "Tomato",
+      "predicted_disease": "Early Blight",
+      "confidence": 0.85,
+      "alternative_predictions": [],
+      "explanation": "Foliar infection affecting Tomato documented in verified agricultural evidence.",
+      "symptoms": [],
+      "cause": null,
+      "why_it_may_occur": null,
+      "treatment": [
+        {
+          "treatment": "Apply approved fungicidal spray as specified in field guidelines",
+          "chemical": null,
+          "dosage": "Not specified in verified evidence",
+          "source": "pop-vegetable.pdf (Page 33)"
+        }
+      ],
+      "prevention": [
+        "Avoid overhead irrigation to minimize leaf wetness duration"
+      ],
+      "crop_management": [
+        "Monitor fields regularly during warm, humid conditions"
+      ],
+      "uncertainty": "Diagnosis based on verified knowledge base evidence. Conflicting recommendations were detected among retrieved sources; consult local extension services before chemical application.",
+      "evidence": [
+        {
+          "source": "pop-vegetable.pdf",
+          "document_id": "doc_69b1fe431995422c",
+          "page": 33,
+          "content": "Tomato is affected by Early Blight.",
+          "source_type": [
+            "graph"
+          ]
+        }
+      ],
+      "validation_status": "grounded",
+      "latency_ms": 0.43,
+      "errors": {},
+      "raw_generation": "{\n  \"crop\": \"Tomato\",\n  \"predicted_disease\": \"Early Blight\",\n  \"confidence\": 0.85,\n  \"alternative_predictions\": [],\n  \"explanation\": \"Foliar infection affecting Tomato documented in verified agricultural evidence.\",\n  \"symptoms\": [],\n  \"cause\": null,\n  \"why_it_may_occur\": null,\n  \"treatment\": [\n    {\n      \"treatment\": \"Apply approved fungicidal spray as specified in field guidelines\",\n      \"chemical\": null,\n      \"dosage\": \"Not specified in verified evidence\",\n      \"source\": \"pop-vegetable.pdf (Page 33)\"\n    }\n  ],\n  \"prevention\": [\n    \"Avoid overhead irrigation to minimize leaf wetness duration\"\n  ],\n  \"crop_management\": [\n    \"Monitor fields regularly during warm, humid conditions\"\n  ],\n  \"uncertainty\": \"Diagnosis based on verified knowledge base evidence. Conflicting recommendations were detected among retrieved sources; consult local extension services before chemical application.\",\n  \"evidence\": [\n    {\n      \"source\": \"pop-vegetable.pdf\",\n      \"document_id\": \"doc_69b1fe431995422c\",\n      \"page\": 33,\n      \"content\": \"Tomato is affected by Early Blight.\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    }\n  ]\n}",
+      "metadata": {
+        "query": "symptoms and management of tomato early blight",
+        "evidence_status": "partially_verified",
+        "verified_evidence_count": 1,
+        "rejected_evidence_count": 4,
+        "conflicts_count": 3,
+        "total_latency_ms": 296.17,
+        "generation_latency_ms": 0.43,
+        "validation_status": "grounded"
+      }
+    }
+  },
+  {
+    "scenario": "Scenario 3: Corn Turcicum Leaf Blight",
+    "response": {
+      "crop": "Maize",
+      "predicted_disease": "Turcicum Leaf Blight",
+      "confidence": 0.78,
+      "alternative_predictions": [],
+      "explanation": "Foliar infection affecting Maize documented in verified agricultural evidence.",
+      "symptoms": [
+        "Foliar symptoms visible on lower and older leaves"
+      ],
+      "cause": "Exserohilum turcicum (fungus)",
+      "why_it_may_occur": "Pathogen thrives under warm temperatures and prolonged leaf wetness or high relative humidity.",
+      "treatment": [
+        {
+          "treatment": "Apply approved fungicidal spray as specified in field guidelines",
+          "chemical": null,
+          "dosage": "Not specified in verified evidence",
+          "source": "Maize.pdf (Page 12)"
+        }
+      ],
+      "prevention": [
+        "Practice 2 to 3 year crop rotation with non-solanaceous crops",
+        "Collect and destroy infected crop residues after harvest"
+      ],
+      "crop_management": [
+        "Maintain adequate plant spacing to ensure good air circulation"
+      ],
+      "uncertainty": "Diagnosis based on verified knowledge base evidence.",
+      "evidence": [
+        {
+          "source": "Maize.pdf",
+          "document_id": "doc_14544b23523136d2",
+          "page": 12,
+          "content": "Corn is affected by Turcicum Leaf Blight.",
+          "source_type": [
+            "graph"
+          ]
+        },
+        {
+          "source": "Maize.pdf",
+          "document_id": "doc_14544b23523136d2",
+          "page": 28,
+          "content": "18 INTEGRATED PEST MANAGEMENT PACKAGE FOR MAIZE 6. Crop Stage wise Integrated Pest Management Practices Stage Name of pests Pests/Pathogens Practices Pre sowing Resting stage of insect, fungi, mycelia, conidia, thick walled sporangia & other resting spores Many pathogens are involved like species of Fusarium, Rhizoctonia, Penicillium, Aspergillus, Pythium, Acremonium, Cephalosporium, Helminthosporium, white grub etc. 1. Adoption of crop rotation 2. Clean plow down of crop debris 3. Destruction of crop residue 4. Selection of tolerant varieties 5. Collection and destruction of white grub stages 6. Deep summer ploughing followed by fallowing Seed & Seedling Seed & Seedling blight A variety of pathogens are associated like - Pythium, Fusarium, Acremonium, Penicillum, Rhizoctonia, Macrophomina, Sclerotium etc. 1. Eliminate light weight, chaf fy, injured seeds 2. Use certified seeds 3. Proper seed bed preparation, planting seed in warm, fairly moist",
+          "source_type": [
+            "graph"
+          ]
+        },
+        {
+          "source": "Maize.pdf",
+          "document_id": "doc_14544b23523136d2",
+          "page": 41,
+          "content": "31 INTEGRATED PEST MANAGEMENT PACKAGE FOR MAIZE Annexure-VII Operational, calibration and maintenance guidelines in brief S. No. Do\u2019s Don\u2019ts 1. For application rate and dosage see the label and leaflet of the particular pesticide. 2. It is advisable to check the output of the sprayer (calibration) before commencement of spraying under guidance of trained person. 3. Clean and wash the machines and nozzles and store in dry place after use. 4. It is advisable to use protective clothing, face mask and gloves while preparing and applying pesticides. Do not apply pesticides without protective clothing and wash clothes immediately after spray application. 5. Do not apply in hot or windy conditions. 6. Operator should maintain normal walking speed while undertaking application. 7. Do not smoke, chew or eat while undertaking the spraying operation",
+          "source_type": [
+            "graph"
+          ]
+        }
+      ],
+      "validation_status": "grounded",
+      "latency_ms": 1.25,
+      "errors": {},
+      "raw_generation": "{\n  \"crop\": \"Maize\",\n  \"predicted_disease\": \"Turcicum Leaf Blight\",\n  \"confidence\": 0.78,\n  \"alternative_predictions\": [],\n  \"explanation\": \"Foliar infection affecting Maize documented in verified agricultural evidence.\",\n  \"symptoms\": [\n    \"Foliar symptoms visible on lower and older leaves\"\n  ],\n  \"cause\": \"Exserohilum turcicum (fungus)\",\n  \"why_it_may_occur\": \"Pathogen thrives under warm temperatures and prolonged leaf wetness or high relative humidity.\",\n  \"treatment\": [\n    {\n      \"treatment\": \"Apply approved fungicidal spray as specified in field guidelines\",\n      \"chemical\": null,\n      \"dosage\": \"Not specified in verified evidence\",\n      \"source\": \"Maize.pdf (Page 12)\"\n    }\n  ],\n  \"prevention\": [\n    \"Practice 2 to 3 year crop rotation with non-solanaceous crops\",\n    \"Collect and destroy infected crop residues after harvest\"\n  ],\n  \"crop_management\": [\n    \"Maintain adequate plant spacing to ensure good air circulation\"\n  ],\n  \"uncertainty\": \"Diagnosis based on verified knowledge base evidence.\",\n  \"evidence\": [\n    {\n      \"source\": \"Maize.pdf\",\n      \"document_id\": \"doc_14544b23523136d2\",\n      \"page\": 12,\n      \"content\": \"Corn is affected by Turcicum Leaf Blight.\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    },\n    {\n      \"source\": \"Maize.pdf\",\n      \"document_id\": \"doc_14544b23523136d2\",\n      \"page\": 28,\n      \"content\": \"18 INTEGRATED PEST MANAGEMENT PACKAGE FOR MAIZE 6. Crop Stage wise Integrated Pest Management Practices Stage Name of pests Pests/Pathogens Practices Pre sowing Resting stage of insect, fungi, mycelia, conidia, thick walled sporangia & other resting spores Many pathogens are involved like species of Fusarium, Rhizoctonia, Penicillium, Aspergillus, Pythium, Acremonium, Cephalosporium, Helminthosporium, white grub etc. 1. Adoption of crop rotation 2. Clean plow down of crop debris 3. Destruction of crop residue 4. Selection of tolerant varieties 5. Collection and destruction of white grub stages 6. Deep summer ploughing followed by fallowing Seed & Seedling Seed & Seedling blight A variety of pathogens are associated like - Pythium, Fusarium, Acremonium, Penicillum, Rhizoctonia, Macrophomina, Sclerotium etc. 1. Eliminate light weight, chaf fy, injured seeds 2. Use certified seeds 3. Proper seed bed preparation, planting seed in warm, fairly moist\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    },\n    {\n      \"source\": \"Maize.pdf\",\n      \"document_id\": \"doc_14544b23523136d2\",\n      \"page\": 41,\n      \"content\": \"31 INTEGRATED PEST MANAGEMENT PACKAGE FOR MAIZE Annexure-VII Operational, calibration and maintenance guidelines in brief S. No. Do\\u2019s Don\\u2019ts 1. For application rate and dosage see the label and leaflet of the particular pesticide. 2. It is advisable to check the output of the sprayer (calibration) before commencement of spraying under guidance of trained person. 3. Clean and wash the machines and nozzles and store in dry place after use. 4. It is advisable to use protective clothing, face mask and gloves while preparing and applying pesticides. Do not apply pesticides without protective clothing and wash clothes immediately after spray application. 5. Do not apply in hot or windy conditions. 6. Operator should maintain normal walking speed while undertaking application. 7. Do not smoke, chew or eat while undertaking the spraying operation\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    }\n  ]\n}",
+      "metadata": {
+        "query": "control measures for corn turcicum leaf blight",
+        "evidence_status": "verified",
+        "verified_evidence_count": 3,
+        "rejected_evidence_count": 2,
+        "conflicts_count": 0,
+        "total_latency_ms": 274.83,
+        "generation_latency_ms": 1.25,
+        "validation_status": "grounded"
+      }
+    }
+  },
+  {
+    "scenario": "Scenario 4: Soil Suitability & Management for Tomato",
+    "response": {
+      "crop": "Tomato",
+      "predicted_disease": null,
+      "confidence": null,
+      "alternative_predictions": [],
+      "explanation": "Foliar infection affecting Tomato documented in verified agricultural evidence.",
+      "symptoms": [],
+      "cause": null,
+      "why_it_may_occur": "Pathogen thrives under warm temperatures and prolonged leaf wetness or high relative humidity.",
+      "treatment": [
+        {
+          "treatment": "Apply approved fungicidal spray as specified in field guidelines",
+          "chemical": null,
+          "dosage": "Not specified in verified evidence",
+          "source": "pop-vegetable.pdf (Page 11)"
+        }
+      ],
+      "prevention": [
+        "Plant resistant or tolerant certified seed varieties"
+      ],
+      "crop_management": [
+        "Maintain adequate plant spacing to ensure good air circulation",
+        "Apply organic or plastic mulch to prevent soil splashing onto foliage"
+      ],
+      "uncertainty": "Diagnosis based on verified knowledge base evidence.",
+      "evidence": [
+        {
+          "source": "pop-vegetable.pdf",
+          "document_id": "doc_69b1fe431995422c",
+          "page": 11,
+          "content": "e exceeds 35\u00b0C or goes down to 15.5\u00b0C ther e is a significant inhibition of ripening. It cannot be grown successfully in regions of higher rainfall. Soil The tomato grows on all types of soils from light sandy to heavy clay. Soil which is well- drained, fairly light, fertile, organic matter rich with a fair soil water holding capacity is ideal. For early crop, a sandy loam soil is the best. Tomato does well in soil reaction from pH 6.0 to 7.0. It is moderately tolerant to acid soils (pH 5.5). Varieties Open pollinated Pusa Ruby: This is an early maturing variety de veloped by IAR1, New Delhi; derived through selection from the cross Sioux x Improved Meeruthi. Plants are indeterminate (80-85 cm), spreading and hardy with fewer branches. Fruits are flattish round, sma ll-medium, uniform red, slightly lobed (4-5 locules) and acidic; suita ble for processing; suitable for cultivation during autumn, winter and spring-summer seasons; gives an average yield of 30 t/ha. Pusa-12",
+          "source_type": [
+            "graph"
+          ]
+        },
+        {
+          "source": "pop-vegetable.pdf",
+          "document_id": "doc_69b1fe431995422c",
+          "page": 18,
+          "content": "nvironmental (temperature and moisture) and nutritional (nitrogen) factors become limiting for proper pollination, fertiliza tion and development of internal tissues of the fruits. High soil moisture and more nitrogen may resu lt in more puffy fruits. This disorder is also said to be varietal character. Control measures \u0083 Always avoid overwatering of the tomato crop. \u0083 Apply Jess nitrogen during short days and lo w light intensity than when grown under long days and high light intensity. \u0083 Locate for resistant varieties in the region where this disorder is known to be serious \u0083 Irrigate crop very lightly and increase the interval of irrigation so that high moisture conditions are avoided. Cat face The damaged fruits are distinguished by the distortion of the blossom end rot and have ridges, furrows, indentations and blotches. Control measures \u0083 Grow resistant varieties \u0083 Provide normal growing conditions.",
+          "source_type": [
+            "graph"
+          ]
+        },
+        {
+          "source": "pop-vegetable.pdf",
+          "document_id": "doc_69b1fe431995422c",
+          "page": 14,
+          "content": "Lasso 2.0 lit/ha plus one hand weeding results in controlling weeds from the initial stage of crop growth and yield. 3. Metribuzin (Sencor) 0.5 kg/ha or alachlor 2. 3 kg/ha plus one hand weeding proved most effective. 4. Treflan (Trifluralin) at the rate of 25 kg/ha was effective in controlling the weeds of tomato for about two-and-a-half months. Plant Growth Regulators Spray of gibberellic acid (50 ppm) at the fruit-setting stage increased the ascorbic acid content. The application of GA3 at 25 ppm proved most effective for improving the quality and yield of tomato fruits when sprayed on plants at flower initiation stage. Mulching Occasionally tomatoes are mulched with straw when the plants are 30-40 cm high. Mulching keeps vines and fruits away from touching the soil and reduces the pre harvest losses of fruits due to fruit rot. It helps to conserve soil moisture and checks growth of weeds besides lessen the incidence of blossom-end-rot and cracking. Pruning and",
+          "source_type": [
+            "graph"
+          ]
+        },
+        {
+          "source": "pop-vegetable.pdf",
+          "document_id": "doc_69b1fe431995422c",
+          "page": 14,
+          "content": "reduces the pre harvest losses of fruits due to fruit rot. It helps to conserve soil moisture and checks growth of weeds besides lessen the incidence of blossom-end-rot and cracking. Pruning and staking All the side shoots are removed by pinching so that plant may use all its food and energy to develop its fruits. Tomato plants should be staked 2-3 weeks after transplanting. Staking should be done with any local material. Pruning and trai ning of tomato plants has not become popular in our State except in some F1 hybrids, because of non-consistent results at various places and the cost involved therein. Maturity index and Harvesting Depending on the mode of disposal, the tomato fruits may be harvested at various stages of maturity: \u0083 Green stage: The fruits are fully developed but are green and suitable for sending to distant markets. \u0083 Pink stage-Some of the portion is red or pink and the fruit is not fully ripe. It is most suited for local markets. \u0083 Ripe stag",
+          "source_type": [
+            "graph"
+          ]
+        },
+        {
+          "source": "pop-vegetable.pdf",
+          "document_id": "doc_69b1fe431995422c",
+          "page": 11,
+          "content": "5 SUMMER 2. Solanaceous Vegetables 2.1 Tomato ( Solanum lycopersicum L) Tomato is the most important warm seas on fruit vegetable grown throughout the world ranking second in importance to potato in many co untries. It is widely accepted as \u2018Protective Food\u2019 and is grown extensively in the State. In Jammu region tomato is cultivated over an area of 2500 ha. High consumption of tomatoes and its products has been linked to reduce carcinogenesis, particularly prostate and mouth cancer, and has been thought to be due to the presence of lycopene and carotene, which gives red tomatoes their color. Climate Tomato is a warm season plant and cannot with stand severe frosts. It is not only sensitive to frost but it does not thrive at low, non-freezing temperatures. High temperatures, accompanied by low humidity and dry winds, frequently damage fl oral parts and there is no fruit-set. During hot and drought conditions immature bl ossoms usually drop because of increased transpira",
+          "source_type": [
+            "graph"
+          ]
+        }
+      ],
+      "validation_status": "grounded",
+      "latency_ms": 1.29,
+      "errors": {},
+      "raw_generation": "{\n  \"crop\": \"Tomato\",\n  \"predicted_disease\": null,\n  \"confidence\": null,\n  \"alternative_predictions\": [],\n  \"explanation\": \"Foliar infection affecting Tomato documented in verified agricultural evidence.\",\n  \"symptoms\": [],\n  \"cause\": null,\n  \"why_it_may_occur\": \"Pathogen thrives under warm temperatures and prolonged leaf wetness or high relative humidity.\",\n  \"treatment\": [\n    {\n      \"treatment\": \"Apply approved fungicidal spray as specified in field guidelines\",\n      \"chemical\": null,\n      \"dosage\": \"Not specified in verified evidence\",\n      \"source\": \"pop-vegetable.pdf (Page 11)\"\n    }\n  ],\n  \"prevention\": [\n    \"Plant resistant or tolerant certified seed varieties\"\n  ],\n  \"crop_management\": [\n    \"Maintain adequate plant spacing to ensure good air circulation\",\n    \"Apply organic or plastic mulch to prevent soil splashing onto foliage\"\n  ],\n  \"uncertainty\": \"Diagnosis based on verified knowledge base evidence.\",\n  \"evidence\": [\n    {\n      \"source\": \"pop-vegetable.pdf\",\n      \"document_id\": \"doc_69b1fe431995422c\",\n      \"page\": 11,\n      \"content\": \"e exceeds 35\\u00b0C or goes down to 15.5\\u00b0C ther e is a significant inhibition of ripening. It cannot be grown successfully in regions of higher rainfall. Soil The tomato grows on all types of soils from light sandy to heavy clay. Soil which is well- drained, fairly light, fertile, organic matter rich with a fair soil water holding capacity is ideal. For early crop, a sandy loam soil is the best. Tomato does well in soil reaction from pH 6.0 to 7.0. It is moderately tolerant to acid soils (pH 5.5). Varieties Open pollinated Pusa Ruby: This is an early maturing variety de veloped by IAR1, New Delhi; derived through selection from the cross Sioux x Improved Meeruthi. Plants are indeterminate (80-85 cm), spreading and hardy with fewer branches. Fruits are flattish round, sma ll-medium, uniform red, slightly lobed (4-5 locules) and acidic; suita ble for processing; suitable for cultivation during autumn, winter and spring-summer seasons; gives an average yield of 30 t/ha. Pusa-12\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    },\n    {\n      \"source\": \"pop-vegetable.pdf\",\n      \"document_id\": \"doc_69b1fe431995422c\",\n      \"page\": 18,\n      \"content\": \"nvironmental (temperature and moisture) and nutritional (nitrogen) factors become limiting for proper pollination, fertiliza tion and development of internal tissues of the fruits. High soil moisture and more nitrogen may resu lt in more puffy fruits. This disorder is also said to be varietal character. Control measures \\u0083 Always avoid overwatering of the tomato crop. \\u0083 Apply Jess nitrogen during short days and lo w light intensity than when grown under long days and high light intensity. \\u0083 Locate for resistant varieties in the region where this disorder is known to be serious \\u0083 Irrigate crop very lightly and increase the interval of irrigation so that high moisture conditions are avoided. Cat face The damaged fruits are distinguished by the distortion of the blossom end rot and have ridges, furrows, indentations and blotches. Control measures \\u0083 Grow resistant varieties \\u0083 Provide normal growing conditions.\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    },\n    {\n      \"source\": \"pop-vegetable.pdf\",\n      \"document_id\": \"doc_69b1fe431995422c\",\n      \"page\": 14,\n      \"content\": \"Lasso 2.0 lit/ha plus one hand weeding results in controlling weeds from the initial stage of crop growth and yield. 3. Metribuzin (Sencor) 0.5 kg/ha or alachlor 2. 3 kg/ha plus one hand weeding proved most effective. 4. Treflan (Trifluralin) at the rate of 25 kg/ha was effective in controlling the weeds of tomato for about two-and-a-half months. Plant Growth Regulators Spray of gibberellic acid (50 ppm) at the fruit-setting stage increased the ascorbic acid content. The application of GA3 at 25 ppm proved most effective for improving the quality and yield of tomato fruits when sprayed on plants at flower initiation stage. Mulching Occasionally tomatoes are mulched with straw when the plants are 30-40 cm high. Mulching keeps vines and fruits away from touching the soil and reduces the pre harvest losses of fruits due to fruit rot. It helps to conserve soil moisture and checks growth of weeds besides lessen the incidence of blossom-end-rot and cracking. Pruning and\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    },\n    {\n      \"source\": \"pop-vegetable.pdf\",\n      \"document_id\": \"doc_69b1fe431995422c\",\n      \"page\": 14,\n      \"content\": \"reduces the pre harvest losses of fruits due to fruit rot. It helps to conserve soil moisture and checks growth of weeds besides lessen the incidence of blossom-end-rot and cracking. Pruning and staking All the side shoots are removed by pinching so that plant may use all its food and energy to develop its fruits. Tomato plants should be staked 2-3 weeks after transplanting. Staking should be done with any local material. Pruning and trai ning of tomato plants has not become popular in our State except in some F1 hybrids, because of non-consistent results at various places and the cost involved therein. Maturity index and Harvesting Depending on the mode of disposal, the tomato fruits may be harvested at various stages of maturity: \\u0083 Green stage: The fruits are fully developed but are green and suitable for sending to distant markets. \\u0083 Pink stage-Some of the portion is red or pink and the fruit is not fully ripe. It is most suited for local markets. \\u0083 Ripe stag\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    },\n    {\n      \"source\": \"pop-vegetable.pdf\",\n      \"document_id\": \"doc_69b1fe431995422c\",\n      \"page\": 11,\n      \"content\": \"5 SUMMER 2. Solanaceous Vegetables 2.1 Tomato ( Solanum lycopersicum L) Tomato is the most important warm seas on fruit vegetable grown throughout the world ranking second in importance to potato in many co untries. It is widely accepted as \\u2018Protective Food\\u2019 and is grown extensively in the State. In Jammu region tomato is cultivated over an area of 2500 ha. High consumption of tomatoes and its products has been linked to reduce carcinogenesis, particularly prostate and mouth cancer, and has been thought to be due to the presence of lycopene and carotene, which gives red tomatoes their color. Climate Tomato is a warm season plant and cannot with stand severe frosts. It is not only sensitive to frost but it does not thrive at low, non-freezing temperatures. High temperatures, accompanied by low humidity and dry winds, frequently damage fl oral parts and there is no fruit-set. During hot and drought conditions immature bl ossoms usually drop because of increased transpira\",\n      \"source_type\": [\n        \"graph\"\n      ]\n    }\n  ]\n}",
+      "metadata": {
+        "query": "soil suitability and nutrient management for tomato cultivation",
+        "evidence_status": "verified",
+        "verified_evidence_count": 5,
+        "rejected_evidence_count": 0,
+        "conflicts_count": 0,
+        "total_latency_ms": 284.65,
+        "generation_latency_ms": 1.29,
+        "validation_status": "grounded"
+      }
+    }
+  },
+  {
+    "scenario": "Scenario 5: Negative / Unsupported Case: Rice Brown Spot",
+    "response": {
+      "crop": "Rice",
+      "predicted_disease": "Brown Spot",
+      "confidence": 0.65,
+      "alternative_predictions": [],
+      "explanation": null,
+      "symptoms": [],
+      "cause": null,
+      "why_it_may_occur": null,
+      "treatment": [],
+      "prevention": [],
+      "crop_management": [],
+      "uncertainty": "Insufficient verified evidence was retrieved from the knowledge base for this condition.",
+      "evidence": [],
+      "validation_status": "grounded",
+      "latency_ms": 0.2,
+      "errors": {},
+      "raw_generation": "{\n  \"crop\": \"Rice\",\n  \"predicted_disease\": \"Brown Spot\",\n  \"confidence\": 0.65,\n  \"alternative_predictions\": [],\n  \"explanation\": null,\n  \"symptoms\": [],\n  \"cause\": null,\n  \"why_it_may_occur\": null,\n  \"treatment\": [],\n  \"prevention\": [],\n  \"crop_management\": [],\n  \"uncertainty\": \"Insufficient verified evidence was retrieved from the knowledge base for this condition.\",\n  \"evidence\": []\n}",
+      "metadata": {
+        "query": "treatment for brown spot on rice",
+        "evidence_status": "insufficient_evidence",
+        "verified_evidence_count": 0,
+        "rejected_evidence_count": 4,
+        "conflicts_count": 0,
+        "total_latency_ms": 642.94,
+        "generation_latency_ms": 0.2,
+        "validation_status": "grounded"
+      }
+    }
+  }
+]
