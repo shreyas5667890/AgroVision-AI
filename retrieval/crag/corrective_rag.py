@@ -284,4 +284,6 @@ class CorrectiveRAGController:
             correction=correction_info,
             trace=trace,
             latency_ms=latency,
+            errors=dict(rerank_response.get("errors", {})) if "rerank_response" in locals() and hasattr(rerank_response, "get") else {},
         )
+

@@ -156,37 +156,40 @@ async function generateAdvisory() {
     loadingIndicator.classList.add("hidden");
     advisoryContent.classList.remove("hidden");
 
-    if (!response.ok && !data.validation_status) {
-      showErrors([data.errors?.query || "Advisory generation failed."]);
+    if (!response.ok && !data.validation_status && !data.response) {
+      showErrors([data.errors?.query || data.errors?.generation || "Advisory generation failed."]);
       return;
     }
 
+    const resData = data.response || data;
+
     // Populate Metrics
-    document.getElementById("adv-crop").textContent = data.crop || "Unknown";
-    document.getElementById("adv-disease").textContent = data.predicted_disease || "None (General)";
-    document.getElementById("adv-confidence").textContent = data.confidence !== null && data.confidence !== undefined
-      ? `${(data.confidence * 100).toFixed(1)}%`
+    document.getElementById("adv-crop").textContent = resData.crop || "Unknown";
+    document.getElementById("adv-disease").textContent = resData.predicted_disease || "None (General)";
+    document.getElementById("adv-confidence").textContent = resData.confidence !== null && resData.confidence !== undefined
+      ? `${(resData.confidence * 100).toFixed(1)}%`
       : "N/A";
-    document.getElementById("adv-cause").textContent = data.cause || "Not specified in verified evidence";
+    document.getElementById("adv-cause").textContent = resData.cause || "Not specified in verified evidence";
 
     // Badge
     const badge = document.getElementById("advisory-status-badge");
     badge.className = "advisory-badge";
-    if (data.validation_status === "grounded") {
+    const vStatus = data.validation_status || resData.validation_status || "grounded";
+    if (vStatus === "grounded") {
       badge.classList.add("grounded");
       badge.textContent = "Grounded";
-    } else if (data.validation_status === "fallback") {
+    } else if (vStatus === "fallback") {
       badge.classList.add("fallback");
       badge.textContent = "Safety Fallback";
     } else {
       badge.classList.add("insufficient");
-      badge.textContent = data.validation_status || "Unverified";
+      badge.textContent = vStatus;
     }
 
     // Uncertainty Alert
     const uncAlert = document.getElementById("adv-uncertainty-alert");
-    if (data.uncertainty && data.uncertainty.trim()) {
-      uncAlert.textContent = data.uncertainty;
+    if (resData.uncertainty && resData.uncertainty.trim()) {
+      uncAlert.textContent = resData.uncertainty;
       uncAlert.classList.remove("hidden");
     } else {
       uncAlert.classList.add("hidden");
@@ -195,8 +198,8 @@ async function generateAdvisory() {
     // Symptoms
     const symList = document.getElementById("adv-symptoms");
     symList.innerHTML = "";
-    if (data.symptoms && data.symptoms.length) {
-      data.symptoms.forEach((s) => {
+    if (resData.symptoms && resData.symptoms.length) {
+      resData.symptoms.forEach((s) => {
         const li = document.createElement("li");
         li.textContent = s;
         symList.appendChild(li);
@@ -208,8 +211,8 @@ async function generateAdvisory() {
     // Treatments
     const treatDiv = document.getElementById("adv-treatments");
     treatDiv.innerHTML = "";
-    if (data.treatment && data.treatment.length) {
-      data.treatment.forEach((t) => {
+    if (resData.treatment && resData.treatment.length) {
+      resData.treatment.forEach((t) => {
         const item = document.createElement("div");
         item.className = "advisory-treatment-item";
         const chemBadge = t.chemical ? `<span class="treatment-pill">${t.chemical}</span>` : "";
@@ -225,7 +228,7 @@ async function generateAdvisory() {
     // Prevention & Management
     const prevList = document.getElementById("adv-prevention");
     prevList.innerHTML = "";
-    const combinedMgmt = [...(data.prevention || []), ...(data.crop_management || [])];
+    const combinedMgmt = [...(resData.prevention || []), ...(resData.crop_management || [])];
     if (combinedMgmt.length) {
       combinedMgmt.forEach((p) => {
         const li = document.createElement("li");
@@ -239,8 +242,8 @@ async function generateAdvisory() {
     // Citations
     const citDiv = document.getElementById("adv-citations");
     citDiv.innerHTML = "";
-    if (data.evidence && data.evidence.length) {
-      data.evidence.forEach((ev) => {
+    if (resData.evidence && resData.evidence.length) {
+      resData.evidence.forEach((ev) => {
         const item = document.createElement("div");
         item.className = "advisory-citation-item";
         const pageStr = ev.page ? ` (Page ${ev.page})` : "";

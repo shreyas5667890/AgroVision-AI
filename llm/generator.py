@@ -3,6 +3,7 @@ LLM Response Generator for AgroVision AI Evidence Synthesis.
 
 Orchestrates prompt building, LLM inference, closed-world response validation,
 bounded error-correction retries, latency instrumentation, and safe fallbacks.
+Exposes generate_agricultural_advisory as the conceptual target LLM interface (Phase 11).
 """
 
 from __future__ import annotations
@@ -43,6 +44,7 @@ class LLMResponseGenerator:
         self,
         ml_context: MLPredictionContext | dict[str, Any],
         verified_context: dict[str, Any],
+        user_query: str | None = None,
     ) -> StructuredAgriculturalResponse:
         """
         Synthesize a structured, evidence-grounded agricultural advisory response.
@@ -50,6 +52,7 @@ class LLMResponseGenerator:
         Args:
             ml_context: Upstream ML predictions (crop, disease, confidence, alts, farm).
             verified_context: Phase 9 VerifiedContext dictionary.
+            user_query: Natural language query or user inquiry (untrusted).
 
         Returns:
             StructuredAgriculturalResponse: Validated advisory response.
@@ -59,7 +62,11 @@ class LLMResponseGenerator:
         if isinstance(ml_context, dict):
             ml_context = MLPredictionContext.from_dict(ml_context)
 
-        base_prompt = build_synthesis_prompt(ml_context, verified_context)
+        base_prompt = build_synthesis_prompt(
+            ml_context=ml_context,
+            verified_context=verified_context,
+            user_query=user_query,
+        )
         current_prompt = base_prompt
 
         last_raw_response: str = ""
@@ -88,7 +95,7 @@ class LLMResponseGenerator:
                 logger.warning("LLM response validation failed on attempt %d: %s", attempt, errors)
                 last_errors = errors
 
-                # Prepare correction prompt for retry
+                # Prepare correction prompt for bounded retry
                 if attempt < self.max_attempts:
                     current_prompt = (
                         f"{base_prompt}\n\n"
@@ -96,9 +103,12 @@ class LLMResponseGenerator:
                         f"Your previous output had {len(errors)} validation failure(s):\n"
                         + "\n".join(f"- {err}" for err in errors)
                         + "\n\nPlease rectify these errors strictly. Remember: Zero hallucination, "
-                        "do not invent treatments or chemicals, strictly follow the JSON schema."
+                        "do not invent treatments, dosages, or pathogens, strictly follow the JSON schema."
                     )
 
+            except TimeoutError as texc:
+                logger.error("Timeout during LLM generation attempt %d: %s", attempt, texc)
+                last_errors = [f"Provider timeout error: {texc}"]
             except Exception as exc:
                 logger.error("Exception during LLM generation attempt %d: %s", attempt, exc)
                 last_errors = [f"Provider execution error: {exc}"]
@@ -129,10 +139,10 @@ class LLMResponseGenerator:
             predicted_disease=data.get("predicted_disease"),
             confidence=data.get("confidence"),
             alternative_predictions=data.get("alternative_predictions") or [],
-            explanation=data.get("explanation"),
+            explanation=data.get("explanation") or "",
             symptoms=data.get("symptoms") or [],
             cause=data.get("cause"),
-            why_it_may_occur=data.get("why_it_may_occur"),
+            why_it_may_occur=data.get("why_it_may_occur") or "",
             treatment=data.get("treatment") or [],
             prevention=data.get("prevention") or [],
             crop_management=data.get("crop_management") or [],
@@ -155,7 +165,6 @@ class LLMResponseGenerator:
         """
         Construct a conservative fallback response ensuring safety and zero hallucination.
         """
-        # Map verified evidence items as fallback citations
         raw_evidence = verified_context.get("verified_evidence") or []
         fallback_evidence = [
             {
@@ -170,7 +179,7 @@ class LLMResponseGenerator:
 
         uncertainty_msg = (
             "Response generated via safety fallback because LLM synthesis failed validation. "
-            "No unverified treatments or chemical dosages are provided."
+            "No unverified treatments, dosages, or pathogens are provided."
         )
         if errors:
             uncertainty_msg += f" (Validation errors: {'; '.join(errors[:2])})"
@@ -180,10 +189,10 @@ class LLMResponseGenerator:
             predicted_disease=ml_context.predicted_disease,
             confidence=ml_context.confidence,
             alternative_predictions=ml_context.alternative_predictions,
-            explanation=None,
+            explanation="",
             symptoms=[],
             cause=None,
-            why_it_may_occur=None,
+            why_it_may_occur="",
             treatment=[],
             prevention=[],
             crop_management=[],
@@ -194,3 +203,68 @@ class LLMResponseGenerator:
             errors={"validation_errors": "; ".join(errors)},
             raw_generation=raw_text,
         )
+
+
+def generate_agricultural_advisory(
+    user_query: str | dict[str, Any] | None = None,
+    ml_prediction: MLPredictionContext | dict[str, Any] | None = None,
+    verified_context: dict[str, Any] | None = None,
+    generator: LLMResponseGenerator | None = None,
+) -> StructuredAgriculturalResponse:
+    """
+    Target Conceptual LLM Interface (Phase 11):
+    Synthesizes an agricultural advisory strictly grounded in verified evidence.
+
+    Consumes pre-validated VerifiedContext rather than performing retrieval itself.
+
+    Args:
+        user_query: Untrusted natural language query or structured dictionary.
+        ml_prediction: Crop and disease predictions from upstream ML models.
+        verified_context: Audited evidence dictionary produced by Evidence Validation.
+        generator: Optional LLMResponseGenerator instance.
+
+    Returns:
+        StructuredAgriculturalResponse: Validated, evidence-grounded response.
+    """
+    if generator is None:
+        generator = LLMResponseGenerator()
+
+    # Normalize user query
+    query_str = ""
+    if isinstance(user_query, dict):
+        query_str = str(user_query.get("user_question") or user_query.get("query") or "")
+    elif isinstance(user_query, str):
+        query_str = user_query
+
+    # Normalize ML prediction
+    if ml_prediction is None:
+        ml_ctx = MLPredictionContext(crop="Unknown")
+    elif isinstance(ml_prediction, MLPredictionContext):
+        ml_ctx = ml_prediction
+    elif isinstance(ml_prediction, dict):
+        ml_ctx = MLPredictionContext.from_dict(ml_prediction)
+    else:
+        ml_ctx = MLPredictionContext(crop="Unknown")
+
+    # Normalize VerifiedContext
+    v_dict: dict[str, Any] = {}
+    if verified_context is None:
+        v_dict = {
+            "status": "insufficient_evidence",
+            "verified_evidence": [],
+            "rejected_evidence": [],
+            "conflicts": [],
+        }
+    elif hasattr(verified_context, "to_dict"):
+        v_dict = verified_context.to_dict()
+    elif isinstance(verified_context, dict):
+        v_dict = verified_context
+    else:
+        v_dict = dict(verified_context)
+
+    return generator.generate(
+        ml_context=ml_ctx,
+        verified_context=v_dict,
+        user_query=query_str,
+    )
+

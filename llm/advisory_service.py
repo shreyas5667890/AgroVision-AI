@@ -14,7 +14,6 @@ from typing import Any
 from llm.generator import LLMResponseGenerator
 from llm.models import MLPredictionContext, StructuredAgriculturalResponse
 from retrieval.evidence.models import VerifiedContext
-from retrieval.evidence_service import validate_retrieval
 
 logger = logging.getLogger("agrovision.llm.advisory")
 
@@ -101,6 +100,7 @@ class AgriculturalAdvisoryService:
 
         # 3. Retrieve and Validate Evidence (if not pre-supplied)
         if verified_context is None:
+            from retrieval.evidence_service import validate_retrieval
             logger.info("Executing retrieval and evidence validation pipeline...")
             extra_kwargs = dict(kwargs)
             extra_kwargs.pop("crop", None)
@@ -122,6 +122,7 @@ class AgriculturalAdvisoryService:
         response = self.generator.generate(
             ml_context=ml_ctx,
             verified_context=v_dict,
+            user_query=user_query_str,
         )
 
         total_latency_ms = (time.perf_counter() - start_time) * 1000.0

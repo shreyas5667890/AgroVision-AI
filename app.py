@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import time
 import uuid
 from pathlib import Path
 
@@ -9,12 +11,16 @@ from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 
+import config
+from llm.generator import generate_agricultural_advisory
+from llm.models import MLPredictionContext
 from llm.rag_service import get_rag_service
-from ml.constants import PROJECT_ROOT
+from ml.constants import FEATURE_COLUMNS, PROJECT_ROOT
 from ml.disease_service import ALLOWED_EXTENSIONS, get_disease_service
 from ml.predict import get_crop_service
 from ml.validation import load_feature_ranges, validate_input
-from retrieval.query_builder import build_agricultural_query
+from retrieval.evidence_service import validate_retrieval
+from retrieval.query_builder import build_agricultural_query, parse_disease_label
 
 app = Flask(__name__)
 CORS(app)
@@ -402,7 +408,12 @@ def generate_advisory_endpoint():
     """
     payload = request.get_json(silent=True) or {}
     query = payload.get("query")
-    ml_context = payload.get("ml_context") or payload.get("ml_predictions") or {}
+    ml_context = (
+        payload.get("ml_prediction")
+        or payload.get("ml_context")
+        or payload.get("ml_predictions")
+        or {}
+    )
     farm_context = payload.get("farm_context") or {}
     verified_context = payload.get("verified_context")
 
@@ -420,31 +431,364 @@ def generate_advisory_endpoint():
     if not query and not ml_context:
         return jsonify({
             "success": False,
-            "errors": {"query": "Missing required query or ml_context"}
+            "errors": {"query": "Missing required query or ml_prediction context"}
         }), 400
 
-    from llm.advisory_service import get_advisory_service
+    try:
+        if verified_context is not None:
+            # Consume pre-validated evidence directly without performing retrieval
+            from llm.generator import generate_agricultural_advisory
+            adv_response = generate_agricultural_advisory(
+                user_query=query,
+                ml_prediction=ml_context,
+                verified_context=verified_context,
+            )
+            result = dict(adv_response)
+        else:
+            from llm.advisory_service import get_advisory_service
+            service = get_advisory_service()
+            result = service.generate_advisory(
+                query=query or ml_context,
+                ml_predictions=ml_context,
+                farm_context=farm_context,
+                verified_context=verified_context,
+                candidate_k=candidate_k,
+                final_k=final_k,
+                crop=crop,
+                disease=disease,
+                threshold=threshold,
+                max_attempts=max_attempts,
+                min_relevance=min_relevance,
+                vector_weight=vector_weight,
+                bm25_weight=bm25_weight,
+                graph_weight=graph_weight,
+            )
 
-    service = get_advisory_service()
+        structured_response = {
+            "crop": result.get("crop", "Unknown"),
+            "predicted_disease": result.get("predicted_disease"),
+            "confidence": result.get("confidence"),
+            "alternative_predictions": result.get("alternative_predictions") or [],
+            "explanation": result.get("explanation") or "",
+            "symptoms": result.get("symptoms") or [],
+            "cause": result.get("cause"),
+            "why_it_may_occur": result.get("why_it_may_occur") or "",
+            "treatment": result.get("treatment") or [],
+            "prevention": result.get("prevention") or [],
+            "crop_management": result.get("crop_management") or [],
+            "uncertainty": result.get("uncertainty", ""),
+            "evidence": result.get("evidence") or [],
+        }
 
-    result = service.generate_advisory(
-        query=query or ml_context,
-        ml_predictions=ml_context,
-        farm_context=farm_context,
-        verified_context=verified_context,
-        candidate_k=candidate_k,
-        final_k=final_k,
-        crop=crop,
-        disease=disease,
-        threshold=threshold,
-        max_attempts=max_attempts,
-        min_relevance=min_relevance,
-        vector_weight=vector_weight,
-        bm25_weight=bm25_weight,
-        graph_weight=graph_weight,
+        # Format response matching Phase 11 Section 19 schema with full backward compatibility
+        out = dict(result)
+        out["success"] = result.get("validation_status") != "failed"
+        out["response"] = structured_response
+
+        status = 200 if out["success"] else 500
+        return jsonify(out), status
+
+    except Exception as exc:
+        clean_msg = str(exc)
+        # Redact any accidental secret in error message
+        api_key = getattr(config, "LLM_API_KEY", "") or getattr(config, "GOOGLE_API_KEY", "")
+        if api_key and api_key in clean_msg:
+            clean_msg = clean_msg.replace(api_key, "[REDACTED]")
+        return jsonify({
+            "success": False,
+            "errors": {"generation": clean_msg},
+        }), 500
+
+
+@app.post("/api/analyze")
+def analyze_endpoint():
+    """
+    Unified End-to-End Analysis Orchestrator Endpoint (Phase 12).
+    
+    Coordinates the complete diagnostic pipeline:
+    1. Input Validation (Leaf image, farm soil/weather features, optional crop & query)
+    2. Crop Recommendation ML (Random Forest)
+    3. Disease Detection ML (YOLOv8)
+    4. Context-Aware Query Building (Preserving current_crop vs recommended_crop)
+    5. Hybrid Retrieval (ChromaDB + BM25 + Neo4j Graph RAG)
+    6. Retrieval Fusion + Cross-Encoder Reranking + Corrective RAG (CRAG)
+    7. Evidence Validation -> VerifiedContext
+    8. Grounded LLM Advisory Synthesis (Closed-world Gemini generation)
+    9. Graceful Degradation Handling (Neo4j / Gemini offline)
+    """
+    t_pipeline_start = time.perf_counter()
+    latency_breakdown: dict[str, float] = {}
+
+    # ── 1. Image Validation ───────────────────────────────────────────────
+    if "image" not in request.files:
+        return jsonify({"success": False, "errors": ["No image file provided"]}), 400
+
+    file = request.files["image"]
+    if not file or not file.filename:
+        return jsonify({"success": False, "errors": ["Empty file upload"]}), 400
+
+    if not _allowed_file(file.filename):
+        return jsonify({
+            "success": False,
+            "errors": [f"Unsupported format. Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}"],
+        }), 400
+
+    # ── 2. Farm Context Extraction & Validation ───────────────────────────
+    # Support both multipart form fields and embedded JSON strings
+    farm_raw: dict[str, Any] = {}
+    
+    # Check if a JSON object was passed under 'farm_context', 'soil', or 'features'
+    for json_key in ["farm_context", "soil", "weather", "features"]:
+        val = request.form.get(json_key)
+        if val:
+            try:
+                parsed = json.loads(val)
+                if isinstance(parsed, dict):
+                    farm_raw.update(parsed)
+            except Exception:
+                pass
+
+    # Direct form fields take precedence / populate missing
+    for col in FEATURE_COLUMNS:
+        if col in request.form and col not in farm_raw:
+            farm_raw[col] = request.form[col]
+
+    # Validate numeric features using existing ML validation logic
+    cleaned_features, validation_errors = validate_input(farm_raw)
+    if validation_errors:
+        return jsonify({"success": False, "errors": validation_errors}), 400
+
+    # Extract optional context fields (do NOT fabricate if missing)
+    explicit_current_crop = request.form.get("current_crop", "").strip() or None
+    user_question = (
+        request.form.get("user_question", "").strip()
+        or request.form.get("question", "").strip()
+        or None
     )
-    status = 200 if result.get("validation_status") != "failed" else 500
-    return jsonify(result), status
+    location = request.form.get("location", "").strip() or None
+    season = request.form.get("season", "").strip() or None
+    growth_stage = request.form.get("growth_stage", "").strip() or None
+
+    # ── 3. Run ML Services ────────────────────────────────────────────────
+    # A. Crop Recommendation ML
+    crop_service = get_crop_service()
+    if not crop_service.is_available:
+        return jsonify({
+            "success": False,
+            "errors": ["Crop recommendation model unavailable. Retrain or place model files in models/."],
+        }), 503
+
+    t_crop_start = time.perf_counter()
+    try:
+        crop_pred = crop_service.predict(cleaned_features)
+    except Exception as exc:
+        return jsonify({"success": False, "errors": [f"Crop prediction error: {exc}"]}), 500
+    latency_breakdown["crop_recommendation"] = round((time.perf_counter() - t_crop_start) * 1000, 2)
+
+    # B. YOLOv8 Disease Detection ML
+    disease_service = get_disease_service()
+    if not disease_service.is_available:
+        return jsonify({
+            "success": False,
+            "errors": ["YOLO disease detection model unavailable. Place best.pt in models/."],
+        }), 503
+
+    ext = Path(secure_filename(file.filename)).suffix.lower()
+    save_path = UPLOAD_DIR / f"{uuid.uuid4().hex}{ext}"
+    file.save(save_path)
+
+    t_disease_start = time.perf_counter()
+    try:
+        disease_res = disease_service.predict(save_path)
+    except Exception as exc:
+        return jsonify({"success": False, "errors": [f"Disease detection error: {exc}"]}), 500
+    finally:
+        if save_path.exists():
+            save_path.unlink(missing_ok=True)
+    latency_breakdown["disease_detection"] = round((time.perf_counter() - t_disease_start) * 1000, 2)
+
+    # ── 4. Structured ML Context & Disease Context Resolution ───────────────
+    top_disease = disease_res.get("predicted_disease", "unknown")
+    top_confidence = disease_res.get("confidence", 0.0)
+    top_predictions = disease_res.get("top_predictions", [])
+
+    # Parse raw disease label into (crop, disease)
+    parsed_crop, parsed_disease = parse_disease_label(top_disease)
+
+    # Strictly preserve distinction:
+    # current_crop = standing plant affected by symptoms
+    # recommended_crop = optimal crop recommended by ML model
+    target_crop = explicit_current_crop or (parsed_crop if parsed_crop != "unknown" else None) or crop_pred.get("recommended_crop", "unknown")
+
+    # ── 5. Context-Aware Query Builder ─────────────────────────────────────
+    t_query_start = time.perf_counter()
+    qb_payload: dict[str, Any] = {
+        "current_crop": target_crop,
+        "recommended_crop": crop_pred.get("recommended_crop"),
+        "disease_predictions": top_predictions,
+        "confidence": top_confidence,
+        "soil": {
+            "N": cleaned_features.get("N"),
+            "P": cleaned_features.get("P"),
+            "K": cleaned_features.get("K"),
+            "ph": cleaned_features.get("ph"),
+        },
+        "weather": {
+            "temperature": cleaned_features.get("temperature"),
+            "humidity": cleaned_features.get("humidity"),
+            "rainfall": cleaned_features.get("rainfall"),
+        },
+    }
+    if location:
+        qb_payload["location"] = location
+    if season:
+        qb_payload["season"] = season
+    if growth_stage:
+        qb_payload["growth_stage"] = growth_stage
+    if user_question:
+        qb_payload["user_question"] = user_question
+
+    query_bundle = build_agricultural_query(qb_payload)
+    primary_query = query_bundle.get("primary_query", "")
+    latency_breakdown["query_building"] = round((time.perf_counter() - t_query_start) * 1000, 2)
+
+    # ── 6. Hybrid Retrieval, Fusion, Reranking, CRAG & Evidence Validation ─
+    t_retrieval_start = time.perf_counter()
+    degraded_components: list[str] = []
+    
+    # Query upstream pipeline: Hybrid Retrieval -> Fusion -> Reranker -> CRAG -> Evidence Validation
+    verified_ctx = validate_retrieval(
+        query=query_bundle,
+        crop=target_crop,
+        disease=parsed_disease if parsed_disease != "unknown" else None,
+    )
+    latency_breakdown["retrieval"] = round((time.perf_counter() - t_retrieval_start) * 1000, 2)
+
+    # Inspect degraded retrieval backends (e.g. Neo4j offline)
+    retrieval_errors = verified_ctx.get("errors") or {}
+    if "graph" in retrieval_errors:
+        degraded_components.append("neo4j")
+    if "vector" in retrieval_errors:
+        degraded_components.append("vector")
+    if "bm25" in retrieval_errors:
+        degraded_components.append("bm25")
+
+    # ── 7. Grounded LLM Advisory Synthesis ─────────────────────────────────
+    # The LLM receives strictly: VerifiedContext + ML prediction context + user query
+    # (Never receives raw retrieval or unverified candidates)
+    t_llm_start = time.perf_counter()
+    advisory_dict: dict[str, Any] | None = None
+    degraded_reason: str | None = None
+
+    ml_ctx = MLPredictionContext(
+        crop=target_crop,
+        predicted_disease=parsed_disease if parsed_disease != "unknown" else top_disease,
+        confidence=top_confidence,
+        alternative_predictions=top_predictions,
+        farm_context={
+            "current_crop": target_crop,
+            "recommended_crop": crop_pred.get("recommended_crop"),
+            "soil": qb_payload["soil"],
+            "weather": qb_payload["weather"],
+            "location": location,
+            "season": season,
+            "growth_stage": growth_stage,
+        },
+    )
+
+    try:
+        effective_user_query = user_question or primary_query
+        advisory_response = generate_agricultural_advisory(
+            user_query=effective_user_query,
+            ml_prediction=ml_ctx,
+            verified_context=verified_ctx,
+        )
+
+        advisory_dict = {
+            "crop": advisory_response.crop,
+            "predicted_disease": advisory_response.predicted_disease,
+            "confidence": advisory_response.confidence,
+            "alternative_predictions": advisory_response.alternative_predictions,
+            "explanation": advisory_response.explanation,
+            "symptoms": advisory_response.symptoms,
+            "cause": advisory_response.cause,
+            "why_it_may_occur": advisory_response.why_it_may_occur,
+            "treatment": advisory_response.treatment,
+            "prevention": advisory_response.prevention,
+            "crop_management": advisory_response.crop_management,
+            "uncertainty": advisory_response.uncertainty,
+            "evidence": advisory_response.evidence,
+            "citations": [
+                item.get("source")
+                for item in (advisory_response.evidence or [])
+                if isinstance(item, dict) and item.get("source")
+            ],
+        }
+    except Exception as exc:
+        err_msg = str(exc)
+        # Redact any accidental credential from error message
+        for secret in [
+            getattr(config, "LLM_API_KEY", ""),
+            getattr(config, "GOOGLE_API_KEY", ""),
+            getattr(config, "NEO4J_PASSWORD", ""),
+        ]:
+            if secret and secret in err_msg:
+                err_msg = err_msg.replace(secret, "[REDACTED]")
+
+        degraded_components.append("llm")
+        degraded_reason = f"LLM unavailable: {err_msg}"
+        advisory_dict = None
+
+    latency_breakdown["llm"] = round((time.perf_counter() - t_llm_start) * 1000, 2)
+    latency_breakdown["total"] = round((time.perf_counter() - t_pipeline_start) * 1000, 2)
+
+    # ── 8. Construct Integrated Response ──────────────────────────────────
+    evidence_items = [
+        e.to_dict() if hasattr(e, "to_dict") else dict(e)
+        for e in verified_ctx.verified_evidence
+    ]
+
+    response_payload = {
+        "success": True,
+        "degraded": len(degraded_components) > 0,
+        "degraded_components": degraded_components,
+        "degraded_reason": degraded_reason,
+        # Section 13/16 convenience fields for backward compatibility
+        "selected_disease": top_disease,
+        "disease_confidence": top_confidence,
+        "disease_predictions": top_predictions,
+        "verified_evidence": evidence_items,
+        "crop_recommendation": {
+            "recommended_crop": crop_pred.get("recommended_crop"),
+            "confidence": crop_pred.get("confidence"),
+            "suitability_score": crop_pred.get("suitability_score"),
+            "top_recommendations": crop_pred.get("top_recommendations", []),
+            "alternatives": crop_pred.get("alternatives", []),
+            "explanation": crop_pred.get("explanation", []),
+        },
+        "disease_detection": {
+            "selected_disease": top_disease,
+            "confidence": top_confidence,
+            "top_predictions": top_predictions,
+            "model": disease_res.get("model", {}),
+        },
+        "retrieval": {
+            "query": primary_query,
+            "intent": query_bundle.get("intent", ""),
+            "verified_context_status": verified_ctx.status,
+            "evidence": evidence_items,
+            "rejected_evidence": [
+                e.to_dict() if hasattr(e, "to_dict") else dict(e)
+                for e in verified_ctx.rejected_evidence
+            ],
+            "degraded": "neo4j" in degraded_components,
+            "degraded_components": [c for c in degraded_components if c != "llm"],
+        },
+        "advisory": advisory_dict,
+        "latency_ms": latency_breakdown,
+    }
+
+    return jsonify(response_payload), 200
 
 
 if __name__ == "__main__":

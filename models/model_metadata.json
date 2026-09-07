@@ -1,10 +1,10 @@
 {
   "model_name": "Random Forest",
   "version": "1.0",
-  "training_date": "2026-08-27T17:03:00.975635+00:00",
+  "training_date": "2026-09-07T11:09:41.602805+00:00",
   "dataset_version": "crop_augmented_research.xlsx",
   "dataset_rows": 2200,
-  "dataset_path": "C:\\Users\\SURAJ\\Downloads\\AgroVision-AI-main\\AgroVision-AI-main\\data\\crop.csv",
+  "dataset_path": "C:\\Users\\Shreyas\\Desktop\\MajorProject\\data\\crop.csv",
   "feature_names": [
     "N",
     "P",
@@ -592,8 +592,8 @@
       ]
     ],
     "classification_report": "              precision    recall  f1-score   support\n\n           0       1.00      1.00      1.00        20\n           1       1.00      1.00      1.00        20\n           2       1.00      0.90      0.95        20\n           3       1.00      1.00      1.00        20\n           4       1.00      1.00      1.00        20\n           5       1.00      1.00      1.00        20\n           6       1.00      1.00      1.00        20\n           7       1.00      1.00      1.00        20\n           8       0.95      1.00      0.98        20\n           9       1.00      1.00      1.00        20\n          10       1.00      0.95      0.97        20\n          11       1.00      1.00      1.00        20\n          12       1.00      1.00      1.00        20\n          13       0.87      1.00      0.93        20\n          14       1.00      1.00      1.00        20\n          15       1.00      1.00      1.00        20\n          16       1.00      1.00      1.00        20\n          17       1.00      1.00      1.00        20\n          18       1.00      1.00      1.00        20\n          19       1.00      1.00      1.00        20\n          20       1.00      0.95      0.97        20\n          21       1.00      1.00      1.00        20\n\n    accuracy                           0.99       440\n   macro avg       0.99      0.99      0.99       440\nweighted avg       0.99      0.99      0.99       440\n",
-    "cv_f1_macro_mean": 0.9937,
-    "cv_f1_macro_std": 0.0049,
+    "cv_f1_macro_mean": 0.9932,
+    "cv_f1_macro_std": 0.0046,
     "roc_auc_ovr_weighted": 1.0
   },
   "comparison": [
@@ -1138,8 +1138,8 @@
       ],
       "classification_report": "              precision    recall  f1-score   support\n\n           0       1.00      1.00      1.00        20\n           1       1.00      1.00      1.00        20\n           2       1.00      0.90      0.95        20\n           3       1.00      1.00      1.00        20\n           4       1.00      1.00      1.00        20\n           5       1.00      1.00      1.00        20\n           6       1.00      1.00      1.00        20\n           7       1.00      1.00      1.00        20\n           8       0.95      1.00      0.98        20\n           9       1.00      1.00      1.00        20\n          10       1.00      0.95      0.97        20\n          11       1.00      1.00      1.00        20\n          12       1.00      1.00      1.00        20\n          13       0.87      1.00      0.93        20\n          14       1.00      1.00      1.00        20\n          15       1.00      1.00      1.00        20\n          16       1.00      1.00      1.00        20\n          17       1.00      1.00      1.00        20\n          18       1.00      1.00      1.00        20\n          19       1.00      1.00      1.00        20\n          20       1.00      0.95      0.97        20\n          21       1.00      1.00      1.00        20\n\n    accuracy                           0.99       440\n   macro avg       0.99      0.99      0.99       440\nweighted avg       0.99      0.99      0.99       440\n",
       "cv_f1_macro_mean": 0.9903,
-      "cv_f1_macro_std": 0.0056,
-      "roc_auc_ovr_weighted": 0.9999
+      "cv_f1_macro_std": 0.0046,
+      "roc_auc_ovr_weighted": 1.0
     },
     {
       "model": "XGBoost",
@@ -1681,8 +1681,8 @@
         ]
       ],
       "classification_report": "              precision    recall  f1-score   support\n\n           0       1.00      1.00      1.00        20\n           1       1.00      1.00      1.00        20\n           2       1.00      1.00      1.00        20\n           3       1.00      1.00      1.00        20\n           4       1.00      1.00      1.00        20\n           5       1.00      1.00      1.00        20\n           6       1.00      1.00      1.00        20\n           7       1.00      1.00      1.00        20\n           8       0.95      1.00      0.98        20\n           9       1.00      1.00      1.00        20\n          10       0.94      0.80      0.86        20\n          11       1.00      1.00      1.00        20\n          12       1.00      1.00      1.00        20\n          13       0.91      1.00      0.95        20\n          14       0.90      0.95      0.93        20\n          15       1.00      1.00      1.00        20\n          16       1.00      1.00      1.00        20\n          17       1.00      1.00      1.00        20\n          18       1.00      1.00      1.00        20\n          19       1.00      1.00      1.00        20\n          20       1.00      0.95      0.97        20\n          21       1.00      1.00      1.00        20\n\n    accuracy                           0.99       440\n   macro avg       0.99      0.99      0.99       440\nweighted avg       0.99      0.99      0.99       440\n",
-      "cv_f1_macro_mean": 0.9897,
-      "cv_f1_macro_std": 0.007,
+      "cv_f1_macro_mean": 0.9874,
+      "cv_f1_macro_std": 0.0029,
       "roc_auc_ovr_weighted": 0.9999
     },
     {
@@ -2794,7 +2794,7 @@
       "classifier__min_samples_leaf": 1,
       "classifier__max_depth": 30
     },
-    "best_cv_f1_macro": 0.9937
+    "best_cv_f1_macro": 0.9932
   },
   "dropped_features": [
     "organic_matter_pct"

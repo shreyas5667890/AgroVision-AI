@@ -168,6 +168,8 @@ def rerank_retrieval(
     rerank_response["fusion_latency_ms"] = fusion_latency_ms
     rerank_response["candidate_k"] = candidate_k
     rerank_response["final_k"] = final_k
+    if getattr(fused_response, "errors", None):
+        rerank_response["errors"] = dict(fused_response.errors)
 
     logger.info(
         f"Pipeline complete: fusion={fusion_latency_ms}ms, "
@@ -175,3 +177,4 @@ def rerank_retrieval(
     )
 
     return rerank_response
+

@@ -514,3 +514,76 @@ code {
   margin-bottom: 0.4rem;
   font-size: 0.82rem;
 }
+
+/* ── Integrated Analysis Components (Phase 12) ── */
+.status-badge {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.status-badge.ok {
+  background: #e8f5e9;
+  color: #1b5e20;
+  border: 1px solid #a5d6a7;
+}
+.status-badge.warn {
+  background: #fff8e1;
+  color: #b78103;
+  border: 1px solid #ffe082;
+}
+.status-badge.error {
+  background: #ffebee;
+  color: #c62828;
+  border: 1px solid #ffcdd2;
+}
+
+.evidence-item-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  font-size: 0.86rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+}
+.evidence-item-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.78rem;
+}
+.evidence-badge {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+.evidence-source {
+  color: var(--muted);
+  font-weight: 500;
+  flex: 1;
+}
+.evidence-relevance {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+.evidence-content {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.citation-tag {
+  display: inline-block;
+  background: #eef4ee;
+  color: #2e5a32;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.78rem;
+}
+

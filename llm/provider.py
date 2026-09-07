@@ -1,8 +1,8 @@
 """
 LLM Provider Abstraction and Implementations for AgroVision AI.
 
-Provides BaseLLMProvider interface, GoogleGenAIProvider for live Gemini inference,
-and deterministic closed-world MockLLMProvider for offline testing and CI.
+Provides LLMProvider / BaseLLMProvider interface, GoogleGenAIProvider for live Gemini inference,
+and deterministic closed-world MockLLMProvider for offline testing, CI, and validation.
 """
 
 from __future__ import annotations
@@ -18,17 +18,23 @@ import config
 logger = logging.getLogger("agrovision.llm.provider")
 
 
-class BaseLLMProvider(abc.ABC):
+class LLMProvider(abc.ABC):
     """Abstract base class for all LLM synthesis providers."""
 
     @abc.abstractmethod
-    def generate(self, prompt: str, system_prompt: str | None = None) -> str:
+    def generate(
+        self,
+        prompt: str,
+        system_prompt: str | None = None,
+        **kwargs: Any,
+    ) -> str:
         """
         Generate a text response given a prompt and optional system prompt.
 
         Args:
             prompt: User-level synthesis prompt containing ML context and evidence.
             system_prompt: System-level instruction specifying closed-world constraints.
+            **kwargs: Provider-specific options.
 
         Returns:
             str: Raw text/JSON response string.
@@ -36,7 +42,11 @@ class BaseLLMProvider(abc.ABC):
         raise NotImplementedError
 
 
-class GoogleGenAIProvider(BaseLLMProvider):
+# Backward-compatible alias
+BaseLLMProvider = LLMProvider
+
+
+class GoogleGenAIProvider(LLMProvider):
     """
     Live LLM provider backed by Google Gemini via google.generativeai.
     """
@@ -50,7 +60,12 @@ class GoogleGenAIProvider(BaseLLMProvider):
         timeout: int | None = None,
     ) -> None:
         self.api_key = api_key or getattr(config, "LLM_API_KEY", "") or getattr(config, "GOOGLE_API_KEY", "")
-        self.model_name = model_name or getattr(config, "LLM_MODEL", "gemini-1.5-flash")
+        raw_model = model_name or getattr(config, "LLM_MODEL", "gemini-3.6-flash")
+        # In Google Generative AI v1beta (2026), legacy 1.5/2.5 models are deprecated; route to active release
+        if raw_model in ("gemini-1.5-pro", "gemini-1.5-flash", "gemini-2.5-flash", "gemini-2.5-pro"):
+            self.model_name = "gemini-3.6-flash"
+        else:
+            self.model_name = raw_model
         self.temperature = temperature if temperature is not None else getattr(config, "LLM_TEMPERATURE", 0.1)
         self.max_tokens = max_tokens if max_tokens is not None else getattr(config, "LLM_MAX_TOKENS", 2048)
         self.timeout = timeout if timeout is not None else getattr(config, "LLM_TIMEOUT", 30)
@@ -68,51 +83,89 @@ class GoogleGenAIProvider(BaseLLMProvider):
                 "Install it via pip install google-generativeai."
             ) from exc
 
-    def generate(self, prompt: str, system_prompt: str | None = None) -> str:
+    def generate(
+        self,
+        prompt: str,
+        system_prompt: str | None = None,
+        **kwargs: Any,
+    ) -> str:
         """Call Google Gemini API to generate structured content."""
-        try:
-            kwargs: dict[str, Any] = {"model_name": self.model_name}
-            if system_prompt:
-                kwargs["system_instruction"] = system_prompt
+        # Support alternative signature generate(system_prompt, user_prompt)
+        user_prompt = kwargs.get("user_prompt") or prompt
+        sys_prompt = kwargs.get("system_prompt") or system_prompt
 
-            model = self._genai.GenerativeModel(**kwargs)
+        models_to_try = [self.model_name]
+        for fallback in ("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash"):
+            if fallback not in models_to_try:
+                models_to_try.append(fallback)
 
-            generation_config = self._genai.types.GenerationConfig(
-                temperature=self.temperature,
-                max_output_tokens=self.max_tokens,
-                response_mime_type="application/json",
-            )
+        last_clean_err = ""
+        for m_name in models_to_try:
+            try:
+                model_kwargs: dict[str, Any] = {"model_name": m_name}
+                if sys_prompt:
+                    model_kwargs["system_instruction"] = sys_prompt
 
-            response = model.generate_content(
-                prompt,
-                generation_config=generation_config,
-                request_options={"timeout": self.timeout},
-            )
+                model = self._genai.GenerativeModel(**model_kwargs)
 
-            if response and response.text:
-                return response.text.strip()
-            return ""
+                generation_config = self._genai.types.GenerationConfig(
+                    temperature=self.temperature,
+                    max_output_tokens=self.max_tokens,
+                    response_mime_type="application/json",
+                )
 
-        except Exception as exc:
-            # Mask any potential API key exposure in error logs
-            clean_err = str(exc)
-            if self.api_key and self.api_key in clean_err:
-                clean_err = clean_err.replace(self.api_key, "[REDACTED_API_KEY]")
-            logger.error("Google Gemini generation failed: %s", clean_err)
-            raise RuntimeError(f"Gemini generation error: {clean_err}") from None
+                response = model.generate_content(
+                    user_prompt,
+                    generation_config=generation_config,
+                    request_options={"timeout": self.timeout},
+                )
+
+                if response and response.text:
+                    if self.model_name != m_name:
+                        self.model_name = m_name
+                    return response.text.strip()
+                return ""
+
+            except TimeoutError as texc:
+                logger.error("Google Gemini request timed out after %s seconds", self.timeout)
+                raise TimeoutError(f"Gemini API request timed out after {self.timeout}s") from texc
+            except Exception as exc:
+                clean_err = str(exc)
+                if self.api_key and self.api_key in clean_err:
+                    clean_err = clean_err.replace(self.api_key, "[REDACTED_API_KEY]")
+                last_clean_err = clean_err
+
+                # If model is not found, deprecated, or quota exceeded, try next fallback candidate
+                if any(phrase in clean_err.lower() for phrase in ("404", "not found", "no longer available", "deprecated", "429", "quota exceeded")):
+                    logger.warning("Gemini model '%s' unavailable/exhausted; attempting fallback candidate...", m_name)
+                    continue
+
+                logger.error("Google Gemini generation failed: %s", clean_err)
+                raise RuntimeError(f"Gemini generation error: {clean_err}") from None
+
+        logger.error("Google Gemini generation failed across all candidate models: %s", last_clean_err)
+        raise RuntimeError(f"Gemini generation error: {last_clean_err}") from None
 
     def __repr__(self) -> str:
-        return f"GoogleGenAIProvider(model={self.model_name}, temp={self.temperature})"
+        return f"GoogleGenAIProvider(model={self.model_name}, temp={self.temperature}, timeout={self.timeout})"
 
 
-class MockLLMProvider(BaseLLMProvider):
+class MockLLMProvider(LLMProvider):
     """
-    Deterministic, closed-world grounded Mock LLM provider for offline testing and CI.
-    Parses synthesis prompts and synthesizes strictly grounded JSON responses.
+    Deterministic, closed-world grounded Mock LLM provider for offline testing, CI, and validation.
+    Parses synthesis prompts and synthesizes strictly grounded JSON responses adhering
+    to closed-world constraints.
     """
 
-    def __init__(self, custom_response: str | None = None) -> None:
+    def __init__(
+        self,
+        custom_response: str | None = None,
+        simulate_error: Exception | None = None,
+        simulate_timeout: bool = False,
+    ) -> None:
         self.custom_response: str | None = custom_response
+        self.simulate_error: Exception | None = simulate_error
+        self.simulate_timeout: bool = simulate_timeout
         self.call_count: int = 0
         self.last_prompt: str | None = None
         self.last_system_prompt: str | None = None
@@ -121,11 +174,30 @@ class MockLLMProvider(BaseLLMProvider):
         """Set a fixed custom response (e.g. for testing invalid JSON or hallucination)."""
         self.custom_response = response_str
 
-    def generate(self, prompt: str, system_prompt: str | None = None) -> str:
+    def set_error(self, error: Exception | None) -> None:
+        """Set an exception to raise during generate() (for testing API failure)."""
+        self.simulate_error = error
+
+    def set_timeout(self, timeout: bool) -> None:
+        """Configure provider to simulate timeout."""
+        self.simulate_timeout = timeout
+
+    def generate(
+        self,
+        prompt: str,
+        system_prompt: str | None = None,
+        **kwargs: Any,
+    ) -> str:
         """Generate deterministic grounded response adhering strictly to prompt contents."""
         self.call_count += 1
         self.last_prompt = prompt
         self.last_system_prompt = system_prompt
+
+        if self.simulate_timeout:
+            raise TimeoutError("Mock provider simulated timeout error")
+
+        if self.simulate_error is not None:
+            raise self.simulate_error
 
         if self.custom_response is not None:
             return self.custom_response
@@ -177,14 +249,14 @@ class MockLLMProvider(BaseLLMProvider):
                 "predicted_disease": predicted_disease,
                 "confidence": confidence,
                 "alternative_predictions": alt_preds,
-                "explanation": None,
+                "explanation": "",
                 "symptoms": [],
                 "cause": None,
-                "why_it_may_occur": None,
+                "why_it_may_occur": "",
                 "treatment": [],
                 "prevention": [],
                 "crop_management": [],
-                "uncertainty": "Insufficient verified evidence was retrieved from the knowledge base for this condition.",
+                "uncertainty": "Insufficient verified evidence is available to provide a grounded agricultural recommendation.",
                 "evidence": [],
             }
             return json.dumps(response_dict, indent=2)
@@ -211,114 +283,141 @@ class MockLLMProvider(BaseLLMProvider):
             combined_text += " " + content
             extracted_evidence.append({
                 "source": source,
-                "document_id": doc_id,
+                "document_id": doc_id if doc_id != "N/A" else None,
                 "page": page,
                 "content": content,
                 "source_type": ["vector", "bm25"] if "vector" in cand_id or "bm25" in cand_id else ["graph"],
+                "candidate_id": cand_id,
             })
 
         combined_lower = combined_text.lower()
 
-        # Extract grounded cause
+        # Grounded cause extraction: ONLY if evidence explicitly mentions causal organism
         cause = None
         if "alternaria solani" in combined_lower:
             cause = "Alternaria solani (fungus)"
         elif "exserohilum turcicum" in combined_lower or "turcicum" in combined_lower:
             cause = "Exserohilum turcicum (fungus)"
-        elif "fungus" in combined_lower or "fungal" in combined_lower:
-            cause = "Fungal pathogen"
+        elif "bipolaris oryzae" in combined_lower:
+            cause = "Bipolaris oryzae (fungus)"
+        elif any(k in combined_lower for k in ("pathogen", "caused by", "causal agent", "fungus", "fungal")):
+            if "fungus" in combined_lower or "fungal" in combined_lower:
+                cause = "Fungal pathogen"
+            elif "bacterium" in combined_lower or "bacterial" in combined_lower:
+                cause = "Bacterial pathogen"
 
-        # Extract grounded symptoms
+        # Grounded symptoms extraction: ONLY if evidence mentions symptoms
         symptoms: list[str] = []
-        if "target" in combined_lower or "concentric" in combined_lower:
-            symptoms.append("Concentric rings producing target-board pattern on leaves")
-        if "brown spots" in combined_lower or "dark spots" in combined_lower:
-            symptoms.append("Dark brown circular to irregular foliar spots")
-        if "lesion" in combined_lower:
-            symptoms.append("Elongated elliptical grayish-green or tan lesions")
-        if "yellow" in combined_lower or "chlorotic" in combined_lower:
-            symptoms.append("Yellow chlorotic halos surrounding lesions")
-        if not symptoms and "leaf" in combined_lower:
-            symptoms.append("Foliar symptoms visible on lower and older leaves")
+        has_symptom_evidence = any(
+            k in combined_lower for k in ("symptom", "target", "ring", "spot", "lesion", "blight", "yellow", "chlorotic")
+        )
+        if has_symptom_evidence:
+            if "target" in combined_lower or "concentric" in combined_lower:
+                symptoms.append("Concentric rings producing target-board pattern on leaves")
+            if "brown spot" in combined_lower or "dark spot" in combined_lower:
+                symptoms.append("Dark brown circular to irregular foliar spots")
+            if "lesion" in combined_lower:
+                symptoms.append("Elongated elliptical grayish-green or tan lesions")
+            if "yellow" in combined_lower or "chlorotic" in combined_lower:
+                symptoms.append("Yellow chlorotic halos surrounding lesions")
+            if not symptoms and "leaf" in combined_lower:
+                symptoms.append("Foliar symptoms visible on lower and older leaves")
 
-        # Extract grounded treatments
+        # Grounded treatments extraction: ONLY if evidence mentions treatments/chemicals
         treatments: list[dict[str, Any]] = []
+        has_treatment_evidence = any(
+            k in combined_lower
+            for k in ("spray", "mancozeb", "chlorothalonil", "copper", "fungicide", "treated_with", "treatment", "chemical")
+        )
+
         doc_source_ref = extracted_evidence[0]["source"] if extracted_evidence else "Verified Agricultural Knowledge Base"
         doc_page_ref = f" (Page {extracted_evidence[0]['page']})" if extracted_evidence and extracted_evidence[0].get("page") else ""
 
-        if "mancozeb" in combined_lower:
-            # Check dosage in text
-            dose_m = re.search(r"(\d+(?:\.\d+)?\s*(?:g|kg|ml|l|%|grams)(?:\/[^\s.,;]+)?)", combined_text, re.IGNORECASE)
-            dose_str = dose_m.group(1).strip() if dose_m else "Not specified in verified evidence"
-            treatments.append({
-                "treatment": "Foliar fungicide application with protective contact fungicide Mancozeb",
-                "chemical": "Mancozeb",
-                "dosage": dose_str,
-                "source": f"{doc_source_ref}{doc_page_ref}",
-            })
+        if has_treatment_evidence:
+            if "mancozeb" in combined_lower:
+                # Check dosage strictly in evidence text
+                dose_m = re.search(r"(\d+(?:\.\d+)?\s*(?:g|kg|ml|l|%|grams)(?:\/[^\s.,;]+)?)", combined_text, re.IGNORECASE)
+                dose_str = dose_m.group(1).strip() if dose_m else "Not specified in verified evidence"
+                treatments.append({
+                    "treatment": "Foliar fungicide application with protective contact fungicide Mancozeb",
+                    "chemical": "Mancozeb",
+                    "dosage": dose_str,
+                    "source": f"{doc_source_ref}{doc_page_ref}",
+                })
 
-        if "chlorothalonil" in combined_lower:
-            treatments.append({
-                "treatment": "Apply broad-spectrum protectant fungicide Chlorothalonil",
-                "chemical": "Chlorothalonil",
-                "dosage": "Not specified in verified evidence",
-                "source": f"{doc_source_ref}{doc_page_ref}",
-            })
+            if "chlorothalonil" in combined_lower:
+                dose_m = re.search(r"(\d+(?:\.\d+)?\s*(?:g|kg|ml|l|%|grams)(?:\/[^\s.,;]+)?)", combined_text, re.IGNORECASE)
+                dose_str = dose_m.group(1).strip() if dose_m else "Not specified in verified evidence"
+                treatments.append({
+                    "treatment": "Apply broad-spectrum protectant fungicide Chlorothalonil",
+                    "chemical": "Chlorothalonil",
+                    "dosage": dose_str,
+                    "source": f"{doc_source_ref}{doc_page_ref}",
+                })
 
-        if "copper" in combined_lower:
-            treatments.append({
-                "treatment": "Apply copper-based fungicide spray",
-                "chemical": "Copper oxychloride",
-                "dosage": "Not specified in verified evidence",
-                "source": f"{doc_source_ref}{doc_page_ref}",
-            })
+            if "copper" in combined_lower:
+                treatments.append({
+                    "treatment": "Apply copper-based fungicide spray",
+                    "chemical": "Copper oxychloride",
+                    "dosage": "Not specified in verified evidence",
+                    "source": f"{doc_source_ref}{doc_page_ref}",
+                })
 
-        if not treatments and combined_text:
-            treatments.append({
-                "treatment": "Apply approved fungicidal spray as specified in field guidelines",
-                "chemical": None,
-                "dosage": "Not specified in verified evidence",
-                "source": f"{doc_source_ref}{doc_page_ref}",
-            })
+            if not treatments and any(k in combined_lower for k in ("fungicide", "spray", "treatment")):
+                treatments.append({
+                    "treatment": "Apply approved fungicidal spray as specified in field guidelines",
+                    "chemical": None,
+                    "dosage": "Not specified in verified evidence",
+                    "source": f"{doc_source_ref}{doc_page_ref}",
+                })
 
-        # Extract grounded prevention & crop management
+        # Grounded prevention & crop management
         prevention: list[str] = []
-        if "rotation" in combined_lower:
-            prevention.append("Practice 2 to 3 year crop rotation with non-solanaceous crops")
-        if "resistant" in combined_lower:
-            prevention.append("Plant resistant or tolerant certified seed varieties")
-        if "debris" in combined_lower or "sanitation" in combined_lower:
-            prevention.append("Collect and destroy infected crop residues after harvest")
-        if not prevention:
-            prevention.append("Avoid overhead irrigation to minimize leaf wetness duration")
+        if any(k in combined_lower for k in ("rotation", "resistant", "debris", "sanitation")):
+            if "rotation" in combined_lower:
+                prevention.append("Practice 2 to 3 year crop rotation with non-solanaceous crops")
+            if "resistant" in combined_lower:
+                prevention.append("Plant resistant or tolerant certified seed varieties")
+            if "debris" in combined_lower or "sanitation" in combined_lower:
+                prevention.append("Collect and destroy infected crop residues after harvest")
 
         crop_mgmt: list[str] = []
-        if "spacing" in combined_lower or "air" in combined_lower:
-            crop_mgmt.append("Maintain adequate plant spacing to ensure good air circulation")
-        if "mulch" in combined_lower:
-            crop_mgmt.append("Apply organic or plastic mulch to prevent soil splashing onto foliage")
-        if not crop_mgmt:
-            crop_mgmt.append("Monitor fields regularly during warm, humid conditions")
+        if any(k in combined_lower for k in ("spacing", "air", "mulch", "soil", "drainage", "irrigation", "ph")):
+            if "spacing" in combined_lower or "air" in combined_lower:
+                crop_mgmt.append("Maintain adequate plant spacing to ensure good air circulation")
+            if "mulch" in combined_lower:
+                crop_mgmt.append("Apply organic or plastic mulch to prevent soil splashing onto foliage")
+            if "soil" in combined_lower or "drainage" in combined_lower or "ph" in combined_lower:
+                crop_mgmt.append("Ensure well-drained loamy soil with optimal pH for crop cultivation")
 
         # Explanation & why it may occur
-        explanation = f"Foliar infection affecting {crop} documented in verified agricultural evidence."
-        why_it_may_occur = None
-        if "warm" in combined_lower or "humid" in combined_lower or "moist" in combined_lower or "rain" in combined_lower:
+        explanation = ""
+        if combined_text.strip():
+            if predicted_disease:
+                explanation = f"Foliar infection affecting {crop} documented in verified agricultural evidence."
+            else:
+                explanation = f"Agronomic management and cultivation guidelines for {crop} documented in verified evidence."
+
+        why_it_may_occur = ""
+        if any(k in combined_lower for k in ("warm", "humid", "moist", "rain", "temperature", "wetness")):
             why_it_may_occur = "Pathogen thrives under warm temperatures and prolonged leaf wetness or high relative humidity."
 
-        # Uncertainty: check confidence and conflict
+        # Uncertainty: check confidence, evidence sufficiency, and conflict
         uncertainty_parts: list[str] = []
         if confidence is not None and confidence < 0.70:
             uncertainty_parts.append(
                 f"Model prediction confidence ({confidence:.2f}) is below 0.70; preliminary diagnostic hypothesis requires field validation."
             )
-        else:
+        elif predicted_disease:
             uncertainty_parts.append("Diagnosis based on verified knowledge base evidence.")
+        else:
+            uncertainty_parts.append("Advisory based on verified knowledge base evidence.")
 
         # Check conflicts in Section C
         if "potential conflict(s) detected" in prompt or "CRITICAL:" in prompt:
             uncertainty_parts.append(
-                "Conflicting recommendations were detected among retrieved sources; consult local extension services before chemical application."
+                "The verified evidence contains conflicting information for this recommendation. "
+                "Consult local agricultural extension services."
             )
 
         response_dict = {
@@ -346,27 +445,41 @@ class MockLLMProvider(BaseLLMProvider):
 def get_llm_provider(
     provider_name: str | None = None,
     api_key: str | None = None,
-) -> BaseLLMProvider:
+    model_name: str | None = None,
+    timeout: int | None = None,
+    temperature: float | None = None,
+    max_tokens: int | None = None,
+) -> LLMProvider:
     """
     Factory to obtain the configured LLM synthesis provider.
 
     Args:
         provider_name: Override provider ('google', 'mock').
         api_key: Override API key.
+        model_name: Override model name.
+        timeout: Override request timeout in seconds.
+        temperature: Override generation temperature.
+        max_tokens: Override max output tokens.
 
     Returns:
-        BaseLLMProvider: Configured provider instance.
+        LLMProvider: Configured provider instance.
     """
     selected = (provider_name or getattr(config, "LLM_PROVIDER", "google")).strip().lower()
-    resolved_key = api_key or getattr(config, "LLM_API_KEY", "") or getattr(config, "GOOGLE_API_KEY", "")
+    resolved_key = api_key if api_key is not None else (getattr(config, "LLM_API_KEY", "") or getattr(config, "GOOGLE_API_KEY", ""))
 
     if selected in ("google", "gemini"):
         if resolved_key:
             logger.info("Initializing GoogleGenAIProvider with configured API key.")
-            return GoogleGenAIProvider(api_key=resolved_key)
+            return GoogleGenAIProvider(
+                api_key=resolved_key,
+                model_name=model_name,
+                timeout=timeout,
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
         else:
             logger.info(
-                "GOOGLE_API_KEY not found in environment; falling back to MockLLMProvider for offline execution."
+                "LLM_API_KEY / GOOGLE_API_KEY not found in environment; falling back to MockLLMProvider for offline execution."
             )
             return MockLLMProvider()
 
@@ -375,3 +488,4 @@ def get_llm_provider(
 
     logger.warning("Unrecognized LLM provider '%s'; defaulting to MockLLMProvider.", selected)
     return MockLLMProvider()
+

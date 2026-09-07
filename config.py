@@ -56,7 +56,7 @@ EVIDENCE_REQUIRE_DISEASE_CONSISTENCY = os.getenv("EVIDENCE_REQUIRE_DISEASE_CONSI
 # LLM Evidence Synthesis Configuration
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "google").lower()
 LLM_MODEL = os.getenv("LLM_MODEL", "gemini-1.5-flash")
-LLM_API_KEY = os.getenv("GOOGLE_API_KEY", "")
+LLM_API_KEY = os.getenv("LLM_API_KEY") or os.getenv("GOOGLE_API_KEY", "")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "")
 LLM_TIMEOUT = int(os.getenv("LLM_TIMEOUT", "30"))
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.1"))
