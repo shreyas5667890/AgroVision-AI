@@ -276,7 +276,7 @@ const IntegratedAnalysis = {
 
     if (recCropEl) recCropEl.textContent = cropRec.recommended_crop || "—";
     if (cropConfEl) cropConfEl.textContent = cropRec.confidence ? `${Math.round(cropRec.confidence * 100)}%` : "—";
-    if (cropSuitEl) cropSuitEl.textContent = cropRec.suitability_score ? `${Math.round(cropRec.suitability_score * 100)}%` : "—";
+    if (cropSuitEl) cropSuitEl.textContent = cropRec.suitability_score ? `${Math.round(cropRec.suitability_score)}%` : "—";
 
     if (cropTopList) {
       cropTopList.innerHTML = "";
