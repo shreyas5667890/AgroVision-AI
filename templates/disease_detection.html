@@ -7,7 +7,7 @@
   <div class="container header-row">
     <div>
       <h1>Plant Disease Detection</h1>
-      <p>Upload a plant leaf image — YOLOv8 classifies disease with confidence scores</p>
+      <p>Upload a plant leaf photograph to identify diseases with confidence ratings and treatment next steps</p>
     </div>
   </div>
 </header>
@@ -18,27 +18,36 @@
 {% block content %}
 <section class="panel">
   <form id="disease-form">
-    <div class="upload-zone" id="upload-zone">
+    <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="Upload leaf image">
       <input type="file" id="image-input" name="image" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
       <div class="upload-placeholder" id="upload-placeholder">
         <div class="upload-icon">📷</div>
-        <p><strong>Click to upload</strong> or drag & drop</p>
+        <p><strong>Click to upload leaf photo</strong> or drag &amp; drop</p>
         <p class="muted">JPG, PNG, WEBP, BMP — max 10 MB</p>
       </div>
-      <img id="preview-image" class="preview-image hidden" alt="Preview">
+      <img id="preview-image" class="preview-image hidden" alt="Leaf Preview">
     </div>
 
-    <div class="actions">
-      <button type="submit" class="btn primary" id="detect-btn" disabled>Analyze Image</button>
+    <div class="upload-guidance">
+      <strong>Tips for Accurate Leaf Diagnosis:</strong>
+      <ul class="upload-guidance-list">
+        <li>Photograph an individual affected leaf clearly in good lighting</li>
+        <li>Keep diseased spots or discoloration centered and in focus</li>
+        <li>Avoid blurry or distant field photographs</li>
+      </ul>
+    </div>
+
+    <div class="actions" style="margin-top: 1rem;">
+      <button type="submit" class="btn primary" id="detect-btn" disabled>Analyze Leaf Image</button>
       <button type="button" class="btn ghost" id="clear-btn">Clear</button>
     </div>
-    <div id="disease-errors" class="alert hidden"></div>
+    <div id="disease-errors" class="alert hidden" aria-live="polite"></div>
   </form>
 </section>
 
-<section class="panel results-panel hidden" id="disease-results">
+<section class="panel results-panel hidden" id="disease-results" aria-live="polite">
   <div class="result-header">
-    <p class="eyebrow">Detected Condition</p>
+    <p class="eyebrow">Diagnosed Condition</p>
     <h2 id="disease-name">—</h2>
   </div>
 
@@ -48,12 +57,12 @@
       <strong id="disease-confidence">—</strong>
     </div>
     <div class="metric-card">
-      <span>Model</span>
-      <strong id="disease-model">—</strong>
+      <span>Diagnostic Model</span>
+      <strong id="disease-model">Plant Vision Classifier</strong>
     </div>
     <div class="metric-card">
-      <span>Image</span>
-      <strong id="disease-filename">—</strong>
+      <span>Source Image</span>
+      <strong id="disease-filename" style="word-break: break-all;">—</strong>
     </div>
   </div>
 
@@ -62,21 +71,21 @@
   </div>
 
   <div class="section-block">
-    <h3>Top 5 Predictions</h3>
+    <h3>Ranked Condition Predictions</h3>
     <ul id="disease-top-list" class="ranked-list"></ul>
   </div>
 
   <div class="section-block">
     <h3>Recommended Next Steps</h3>
     <ul class="factor-list">
-      <li>Verify diagnosis with a local agronomist or plant pathologist</li>
-      <li>Use the Query Builder to retrieve treatment guidance from the knowledge base</li>
-      <li>Monitor affected plants and isolate if contagious</li>
+      <li>Consult treatment guidelines below for evidence-based management</li>
+      <li>Search the knowledge base for verified chemical and biological controls</li>
+      <li>Monitor adjacent plants closely and isolate if fungal or bacterial</li>
     </ul>
   </div>
 
-  <button type="button" class="btn secondary wide" id="disease-to-query-btn">
-    Search Knowledge Base for Treatment →
+  <button type="button" class="btn primary wide" id="disease-to-query-btn">
+    Search Knowledge Base for Verified Treatments →
   </button>
 </section>
 {% endblock %}

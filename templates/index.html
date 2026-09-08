@@ -22,87 +22,99 @@
   </div>
 </section>
 
+<section class="hero-primary-cta">
+  <div>
+    <h2>🌱 Start Complete Farm Diagnostic &amp; Advisory</h2>
+    <p>Upload a diseased leaf photograph and enter basic soil &amp; weather values to run complete plant disease diagnosis, crop suitability, and verified university treatment guidance.</p>
+  </div>
+  <a href="#unified-analysis-section" class="btn-cta">Start Farm Analysis ↓</a>
+</section>
+
 <section class="workflow-section">
-  <h2>End-to-End Workflow</h2>
+  <h2>How Farm Intelligence Works</h2>
   <div class="workflow-diagram">
     <div class="workflow-step">
       <div class="step-num">1</div>
       <div>
-        <strong>Soil & Weather Input</strong>
-        <p>Enter NPK, pH, temperature, rainfall and synthetic soil features</p>
+        <strong>Soil &amp; Weather Profile</strong>
+        <p>Enter basic soil nutrients and local climate parameters</p>
       </div>
     </div>
     <div class="workflow-arrow">→</div>
     <div class="workflow-step">
       <div class="step-num">2</div>
       <div>
-        <strong>ML Crop Recommendation</strong>
-        <p>Random Forest predicts crop with confidence & explainability</p>
+        <strong>Leaf Disease Diagnosis</strong>
+        <p>Analyze leaf photograph to detect plant conditions with confidence</p>
       </div>
     </div>
     <div class="workflow-arrow">→</div>
     <div class="workflow-step">
       <div class="step-num">3</div>
       <div>
-        <strong>Query Builder</strong>
-        <p>Structured agricultural queries from ML output</p>
+        <strong>Verified Knowledge Retrieval</strong>
+        <p>Search university packages of practice for evidence-based treatments</p>
       </div>
     </div>
     <div class="workflow-arrow">→</div>
     <div class="workflow-step">
       <div class="step-num">4</div>
       <div>
-        <strong>RAG Knowledge</strong>
-        <p>Retrieve cultivation guidance from indexed PDFs</p>
+        <strong>Agronomic Advisory</strong>
+        <p>Generate grounded treatment, symptoms, and prevention advisory</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="hero-grid">
+<div style="margin: 2rem 0 0.75rem;">
+  <h3 style="margin: 0; font-size: 1.15rem; color: var(--muted);">Or Explore Individual Dedicated Tools</h3>
+</div>
+
+<section class="hero-grid" style="margin-top: 0.75rem;">
   <article class="card module-card">
     <div class="card-icon">🌱</div>
-    <h2>Crop & Soil Recommendation</h2>
-    <p>Enter 20 soil and environmental parameters. Get top-3 crop recommendations with confidence, suitability score, and feature importance.</p>
+    <h2>Crop Recommendation</h2>
+    <p>Predict optimal crops based on soil nutrients and local climate with suitability scores and explainability factors.</p>
     <ul class="feature-list">
-      <li>Random Forest classifier</li>
-      <li>Top-3 alternatives</li>
-      <li>Model explainability</li>
+      <li>Crop suitability prediction</li>
+      <li>Top-3 viable alternatives</li>
+      <li>Nutrient &amp; climate influence</li>
     </ul>
-    <a class="btn primary" href="{{ url_for('crop_recommendation_page') }}">Open Crop ML</a>
+    <a class="btn secondary" href="{{ url_for('crop_recommendation_page') }}">Open Crop Tool</a>
   </article>
 
   <article class="card module-card">
     <div class="card-icon">🔬</div>
     <h2>Plant Disease Detection</h2>
-    <p>Upload a leaf or plant image. YOLOv8 classification identifies disease with confidence scores and top-5 predictions.</p>
+    <p>Upload a plant leaf photograph to identify diseases with confidence percentages and top condition rankings.</p>
     <ul class="feature-list">
-      <li>Image upload (JPG, PNG)</li>
-      <li>Instant classification</li>
-      <li>Top-5 disease ranking</li>
+      <li>Instant visual leaf analysis</li>
+      <li>Top disease probabilities</li>
+      <li>Recommended next steps</li>
     </ul>
-    <a class="btn primary" href="{{ url_for('disease_detection_page') }}">Detect Disease</a>
+    <a class="btn secondary" href="{{ url_for('disease_detection_page') }}">Detect Leaf Disease</a>
   </article>
 
   <article class="card module-card">
     <div class="card-icon">📚</div>
-    <h2>Query Builder & RAG</h2>
-    <p>Convert ML crop output into agricultural queries. Retrieve relevant knowledge chunks from the ChromaDB vector store.</p>
+    <h2>Knowledge Search</h2>
+    <p>Search verified agricultural university package-of-practices guides for evidence-grounded treatment and prevention.</p>
     <ul class="feature-list">
-      <li>Auto-generated queries</li>
-      <li>Follow-up questions</li>
-      <li>PDF knowledge retrieval</li>
+      <li>Natural language search</li>
+      <li>Extension guide citations</li>
+      <li>Evidence-grounded advice</li>
     </ul>
-    <a class="btn secondary" href="{{ url_for('query_builder_page') }}">Open Query Builder</a>
+    <a class="btn secondary" href="{{ url_for('query_builder_page') }}">Search Knowledge</a>
   </article>
 </section>
 
-<section class="panel unified-analysis-panel" id="unified-analysis-section" style="margin-top: 2rem;">
+<section class="panel unified-analysis-panel" id="unified-analysis-section" style="margin-top: 2.5rem;">
   <div class="header-row" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
     <div>
-      <span class="eyebrow" style="color: var(--primary); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em;">Integrated Orchestrator · Phase 12</span>
-      <h2 style="margin: 0.25rem 0 0 0;">Unified Farm Diagnostic & Advisory</h2>
-      <p class="muted" style="margin: 0.25rem 0 0 0;">Provide farm context and upload a leaf image to execute the complete ML, Retrieval, and Grounded Advisory pipeline.</p>
+      <span class="eyebrow" style="color: var(--primary); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em;">Comprehensive Farm Diagnostic</span>
+      <h2 style="margin: 0.25rem 0 0 0;">Unified Farm Diagnostic &amp; Advisory</h2>
+      <p class="muted" style="margin: 0.25rem 0 0 0;">Provide farm context and upload a leaf image to execute complete disease diagnosis, crop suitability, and verified university advisory.</p>
     </div>
     <div style="display: flex; gap: 0.5rem;">
       <button type="button" class="btn secondary" id="ia-sample-btn">Load Realistic Farm Sample</button>
@@ -112,45 +124,54 @@
 
   <form id="ia-form">
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
-      <!-- Column 1: Image Upload & Context -->
+      <!-- Column 1: Image Upload & Basic Farm Context -->
       <div>
-        <h3 style="margin-bottom: 0.75rem;">1. Plant Leaf Image & Context</h3>
-        <div class="upload-zone" id="ia-upload-zone" style="min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; border: 2px dashed var(--border); border-radius: 8px; padding: 1rem; text-align: center;">
+        <h3 style="margin-bottom: 0.75rem;">1. Plant Leaf Image &amp; Farm Context</h3>
+        <div class="upload-zone" id="ia-upload-zone" tabindex="0" role="button" aria-label="Upload leaf image" style="min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; border: 2px dashed var(--border); border-radius: 8px; padding: 1rem; text-align: center;">
           <input type="file" id="ia-image-input" name="image" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
           <div class="upload-placeholder" id="ia-upload-placeholder">
             <div class="upload-icon" style="font-size: 2.5rem; margin-bottom: 0.5rem;">🍃</div>
-            <p style="margin: 0.2rem 0;"><strong>Click to upload leaf image</strong> or drag & drop</p>
+            <p style="margin: 0.2rem 0;"><strong>Click to upload leaf photo</strong> or drag &amp; drop</p>
             <p class="muted" style="margin: 0; font-size: 0.85rem;">JPG, PNG, WEBP, BMP — Max 10MB</p>
           </div>
           <img id="ia-preview-image" class="preview-image hidden" alt="Leaf Preview" style="max-height: 180px; max-width: 100%; border-radius: 8px; object-fit: contain;">
         </div>
 
+        <div class="upload-guidance">
+          <strong>Tips for Accurate Leaf Diagnosis:</strong>
+          <ul class="upload-guidance-list">
+            <li>Photograph an individual diseased leaf clearly in good lighting</li>
+            <li>Keep visible spots/lesions centered and in focus</li>
+            <li>Avoid blurry or distant whole-field photographs</li>
+          </ul>
+        </div>
+
         <div style="margin-top: 1rem;">
-          <label class="field">
+          <label class="field" for="ia-field-current_crop">
             <span>Current Standing Crop (optional)</span>
             <input type="text" id="ia-field-current_crop" name="current_crop" placeholder="e.g. Tomato, Corn, Pepper bell">
-            <small>If omitted, inferred directly from YOLOv8 disease prediction.</small>
+            <small>If omitted, inferred directly from leaf image diagnosis.</small>
           </label>
         </div>
 
-        <div style="margin-top: 0.5rem;">
-          <label class="field">
-            <span>User Agronomic Question (optional)</span>
-            <input type="text" id="ia-field-user_question" name="user_question" placeholder="e.g. What organic treatments and dosages should I use?">
-            <small>Directs the grounded LLM advisory synthesis.</small>
+        <div style="margin-top: 0.6rem;">
+          <label class="field" for="ia-field-user_question">
+            <span>Agronomic Question or Symptom Notice (optional)</span>
+            <input type="text" id="ia-field-user_question" name="user_question" placeholder="e.g. What organic treatments and dosages are recommended?">
+            <small>Directs the knowledge search and advisory guidance.</small>
           </label>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem;">
-          <label class="field">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.5rem; margin-top: 0.6rem;">
+          <label class="field" for="ia-field-location">
             <span>Location</span>
             <input type="text" id="ia-field-location" name="location" placeholder="e.g. Nashik">
           </label>
-          <label class="field">
+          <label class="field" for="ia-field-season">
             <span>Season</span>
             <input type="text" id="ia-field-season" name="season" placeholder="e.g. Kharif">
           </label>
-          <label class="field">
+          <label class="field" for="ia-field-growth_stage">
             <span>Growth Stage</span>
             <input type="text" id="ia-field-growth_stage" name="growth_stage" placeholder="e.g. Flowering">
           </label>
@@ -159,136 +180,201 @@
 
       <!-- Column 2: Soil & Weather Parameters -->
       <div>
-        <h3 style="margin-bottom: 0.75rem;">2. Soil & Weather Parameters</h3>
-        <p class="muted" style="margin-bottom: 0.75rem; font-size: 0.85rem;">20 features for Random Forest crop recommendation and agronomic suitability.</p>
+        <h3 style="margin-bottom: 0.35rem;">2. Soil Nutrients &amp; Climate Parameters</h3>
+        <p class="muted" style="margin-bottom: 0.75rem; font-size: 0.85rem;">Basic soil and climate parameters for crop suitability analysis.</p>
         
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.5rem;">
-          <label class="field">
+        <!-- Primary Soil & Climate Grid (7 Basic Parameters) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 0.6rem;">
+          <label class="field" for="ia-field-N">
             <span>Nitrogen (N)</span>
-            <input type="number" step="any" id="ia-field-N" name="N" required placeholder="0 - 140">
+            <input type="number" step="any" id="ia-field-N" name="N" required min="0" max="140" placeholder="0 – 140 kg/ha">
+            <span class="field-error hidden" id="ia-err-N"></span>
           </label>
-          <label class="field">
+          <label class="field" for="ia-field-P">
             <span>Phosphorus (P)</span>
-            <input type="number" step="any" id="ia-field-P" name="P" required placeholder="5 - 145">
+            <input type="number" step="any" id="ia-field-P" name="P" required min="5" max="145" placeholder="5 – 145 kg/ha">
+            <span class="field-error hidden" id="ia-err-P"></span>
           </label>
-          <label class="field">
+          <label class="field" for="ia-field-K">
             <span>Potassium (K)</span>
-            <input type="number" step="any" id="ia-field-K" name="K" required placeholder="5 - 205">
+            <input type="number" step="any" id="ia-field-K" name="K" required min="5" max="205" placeholder="5 – 205 kg/ha">
+            <span class="field-error hidden" id="ia-err-K"></span>
           </label>
-          <label class="field">
+          <label class="field" for="ia-field-ph">
             <span>Soil pH</span>
-            <input type="number" step="any" id="ia-field-ph" name="ph" required placeholder="3.5 - 9.9">
+            <input type="number" step="any" id="ia-field-ph" name="ph" required min="3.5" max="10.0" placeholder="3.5 – 10.0">
+            <span class="field-error hidden" id="ia-err-ph"></span>
           </label>
-          <label class="field">
+          <label class="field" for="ia-field-temperature">
             <span>Temp (°C)</span>
-            <input type="number" step="any" id="ia-field-temperature" name="temperature" required placeholder="8 - 45">
+            <input type="number" step="any" id="ia-field-temperature" name="temperature" required min="8" max="44" placeholder="8 – 44 °C">
+            <span class="field-error hidden" id="ia-err-temperature"></span>
           </label>
-          <label class="field">
+          <label class="field" for="ia-field-humidity">
             <span>Humidity (%)</span>
-            <input type="number" step="any" id="ia-field-humidity" name="humidity" required placeholder="14 - 100">
+            <input type="number" step="any" id="ia-field-humidity" name="humidity" required min="14" max="100" placeholder="14 – 100 %">
+            <span class="field-error hidden" id="ia-err-humidity"></span>
           </label>
-          <label class="field">
+          <label class="field" for="ia-field-rainfall">
             <span>Rainfall (mm)</span>
-            <input type="number" step="any" id="ia-field-rainfall" name="rainfall" required placeholder="20 - 300">
+            <input type="number" step="any" id="ia-field-rainfall" name="rainfall" required min="20" max="300" placeholder="20 – 300 mm">
+            <span class="field-error hidden" id="ia-err-rainfall"></span>
           </label>
-          <label class="field">
-            <span>Moisture (%)</span>
-            <input type="number" step="any" id="ia-field-soil_moisture_pct" name="soil_moisture_pct" required placeholder="10 - 50">
+        </div>
+
+        <!-- Auto-Calculated NPK Metrics -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.75rem;">
+          <label class="field field-calculated" for="ia-field-total_npk">
+            <span>Total NPK <span class="calculated-badge">✓ Auto (N+P+K)</span></span>
+            <input type="number" step="any" id="ia-field-total_npk" name="total_npk" readonly placeholder="17 – 385 kg/ha">
+            <span class="field-error hidden" id="ia-err-total_npk"></span>
           </label>
-          <label class="field">
-            <span>Carbon (g/kg)</span>
-            <input type="number" step="any" id="ia-field-organic_carbon_g_kg" name="organic_carbon_g_kg" required placeholder="2 - 30">
+          <label class="field field-calculated" for="ia-field-npk_balance_index">
+            <span>NPK Balance <span class="calculated-badge">✓ Auto ((N+P+K)/3)</span></span>
+            <input type="number" step="any" id="ia-field-npk_balance_index" name="npk_balance_index" readonly placeholder="5 – 130">
+            <span class="field-error hidden" id="ia-err-npk_balance_index"></span>
           </label>
-          <label class="field">
-            <span>EC (dS/m)</span>
-            <input type="number" step="any" id="ia-field-electrical_conductivity_dS_m" name="electrical_conductivity_dS_m" required placeholder="0.1 - 2.5">
-          </label>
-          <label class="field">
-            <span>Soil Temp (°C)</span>
-            <input type="number" step="any" id="ia-field-soil_temperature_c" name="soil_temperature_c" required placeholder="8 - 45">
-          </label>
-          <label class="field">
-            <span>Min Temp (°C)</span>
-            <input type="number" step="any" id="ia-field-temperature_min_c" name="temperature_min_c" required placeholder="5 - 35">
-          </label>
-          <label class="field">
-            <span>Max Temp (°C)</span>
-            <input type="number" step="any" id="ia-field-temperature_max_c" name="temperature_max_c" required placeholder="15 - 50">
-          </label>
-          <label class="field">
-            <span>Wind (m/s)</span>
-            <input type="number" step="any" id="ia-field-wind_speed_m_s" name="wind_speed_m_s" required placeholder="0.5 - 10">
-          </label>
-          <label class="field">
-            <span>Solar (MJ/m²)</span>
-            <input type="number" step="any" id="ia-field-solar_radiation_MJ_m2_day" name="solar_radiation_MJ_m2_day" required placeholder="5 - 30">
-          </label>
-          <label class="field">
-            <span>VPD (kPa)</span>
-            <input type="number" step="any" id="ia-field-vpd_kPa" name="vpd_kPa" required placeholder="0.1 - 3.0">
-          </label>
-          <label class="field">
-            <span>ET0 (mm/day)</span>
-            <input type="number" step="any" id="ia-field-reference_et0_mm_day" name="reference_et0_mm_day" required placeholder="1 - 10">
-          </label>
-          <label class="field">
-            <span>Total NPK</span>
-            <input type="number" step="any" id="ia-field-total_npk" name="total_npk" required placeholder="30 - 450">
-          </label>
-          <label class="field">
-            <span>NPK Balance</span>
-            <input type="number" step="any" id="ia-field-npk_balance_index" name="npk_balance_index" required placeholder="10 - 100">
-          </label>
-          <label class="field">
-            <span>Fertility Index</span>
-            <input type="number" step="any" id="ia-field-soil_fertility_index" name="soil_fertility_index" required placeholder="0.1 - 1.0">
-          </label>
+        </div>
+
+        <!-- Progressive Disclosure: Advanced Parameters Accordion -->
+        <div class="accordion-card">
+          <button type="button" class="accordion-header" id="ia-toggle-advanced" aria-expanded="false">
+            <span>🔬 Advanced Agronomic &amp; Weather Parameters (11 Optional)</span>
+            <span class="arrow-icon">▼</span>
+          </button>
+          <div class="accordion-content" id="ia-advanced-content">
+            <p class="muted small" style="margin-top: 0; margin-bottom: 0.75rem;">
+              These parameters refine crop suitability scoring. If left blank, standard regional defaults or sample values will be used automatically.
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.5rem;">
+              <label class="field" for="ia-field-soil_moisture_pct">
+                <span>Moisture (%)</span>
+                <input type="number" step="any" id="ia-field-soil_moisture_pct" name="soil_moisture_pct" min="5" max="40" placeholder="5 – 40 %">
+                <span class="field-error hidden" id="ia-err-soil_moisture_pct"></span>
+              </label>
+              <label class="field" for="ia-field-organic_carbon_g_kg">
+                <span>Carbon (g/kg)</span>
+                <input type="number" step="any" id="ia-field-organic_carbon_g_kg" name="organic_carbon_g_kg" min="3" max="19" placeholder="3 – 19 g/kg">
+                <span class="field-error hidden" id="ia-err-organic_carbon_g_kg"></span>
+              </label>
+              <label class="field" for="ia-field-electrical_conductivity_dS_m">
+                <span>EC (dS/m)</span>
+                <input type="number" step="any" id="ia-field-electrical_conductivity_dS_m" name="electrical_conductivity_dS_m" min="0.05" max="1.1" placeholder="0.05 – 1.10">
+                <span class="field-error hidden" id="ia-err-electrical_conductivity_dS_m"></span>
+              </label>
+              <label class="field" for="ia-field-soil_temperature_c">
+                <span>Soil Temp (°C)</span>
+                <input type="number" step="any" id="ia-field-soil_temperature_c" name="soil_temperature_c" min="7" max="44" placeholder="7 – 44 °C">
+                <span class="field-error hidden" id="ia-err-soil_temperature_c"></span>
+              </label>
+              <label class="field" for="ia-field-temperature_min_c">
+                <span>Min Temp (°C)</span>
+                <input type="number" step="any" id="ia-field-temperature_min_c" name="temperature_min_c" min="2" max="40" placeholder="2 – 40 °C">
+                <span class="field-error hidden" id="ia-err-temperature_min_c"></span>
+              </label>
+              <label class="field" for="ia-field-temperature_max_c">
+                <span>Max Temp (°C)</span>
+                <input type="number" step="any" id="ia-field-temperature_max_c" name="temperature_max_c" min="12" max="50" placeholder="12 – 50 °C">
+                <span class="field-error hidden" id="ia-err-temperature_max_c"></span>
+              </label>
+              <label class="field" for="ia-field-wind_speed_m_s">
+                <span>Wind (m/s)</span>
+                <input type="number" step="any" id="ia-field-wind_speed_m_s" name="wind_speed_m_s" min="0.3" max="6" placeholder="0.3 – 6.0 m/s">
+                <span class="field-error hidden" id="ia-err-wind_speed_m_s"></span>
+              </label>
+              <label class="field" for="ia-field-solar_radiation_MJ_m2_day">
+                <span>Solar (MJ/m²)</span>
+                <input type="number" step="any" id="ia-field-solar_radiation_MJ_m2_day" name="solar_radiation_MJ_m2_day" min="9" max="28" placeholder="9 – 28 MJ/m²">
+                <span class="field-error hidden" id="ia-err-solar_radiation_MJ_m2_day"></span>
+              </label>
+              <label class="field" for="ia-field-vpd_kPa">
+                <span>VPD (kPa)</span>
+                <input type="number" step="any" id="ia-field-vpd_kPa" name="vpd_kPa" min="0.01" max="4.0" placeholder="0.01 – 4.0 kPa">
+                <span class="field-error hidden" id="ia-err-vpd_kPa"></span>
+              </label>
+              <label class="field" for="ia-field-reference_et0_mm_day">
+                <span>ET0 (mm/day)</span>
+                <input type="number" step="any" id="ia-field-reference_et0_mm_day" name="reference_et0_mm_day" min="2.5" max="7.6" placeholder="2.5 – 7.6 mm">
+                <span class="field-error hidden" id="ia-err-reference_et0_mm_day"></span>
+              </label>
+              <label class="field" for="ia-field-soil_fertility_index">
+                <span>Fertility Index</span>
+                <input type="number" step="any" id="ia-field-soil_fertility_index" name="soil_fertility_index" min="0.03" max="0.67" placeholder="0.03 – 0.67">
+                <span class="field-error hidden" id="ia-err-soil_fertility_index"></span>
+              </label>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="actions" style="margin-top: 1rem; display: flex; align-items: center; flex-wrap: wrap; gap: 1rem;">
-      <button type="submit" class="btn primary" id="ia-submit-btn" style="padding: 0.75rem 2rem; font-size: 1.05rem;">
-        🚀 Run Integrated Analysis
+    <div class="actions" style="margin-top: 1.25rem; display: flex; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <button type="submit" class="btn primary" id="ia-submit-btn" style="padding: 0.8rem 2.2rem; font-size: 1.05rem;">
+        🚀 Run Complete Farm Analysis
       </button>
-      <span id="ia-loading-indicator" class="muted hidden" style="display: inline-flex; align-items: center; gap: 0.5rem;">
-        <span class="status-dot loading"></span> Executing Crop ML + YOLOv8 + Hybrid Retrieval + CRAG + Gemini Advisory...
-      </span>
     </div>
 
-    <div id="ia-errors" class="alert alert-danger hidden" style="margin-top: 1rem;"></div>
+    <!-- Multi-Step Loading Progress -->
+    <div id="ia-loading-card" class="loading-step-card hidden">
+      <div style="display: flex; align-items: center; gap: 0.6rem;">
+        <span class="status-dot loading"></span>
+        <strong style="color: var(--primary); font-size: 0.95rem;">Analyzing Farm Diagnostic Context...</strong>
+      </div>
+      <div class="step-progress-list" id="ia-step-progress">
+        <div class="step-progress-item active" id="ia-step-1">
+          <span class="step-icon">1</span>
+          <span>Evaluating soil nutrients &amp; environmental suitability...</span>
+        </div>
+        <div class="step-progress-item pending" id="ia-step-2">
+          <span class="step-icon">2</span>
+          <span>Analyzing leaf image with plant disease vision model...</span>
+        </div>
+        <div class="step-progress-item pending" id="ia-step-3">
+          <span class="step-icon">3</span>
+          <span>Searching verified university packages of practice &amp; guides...</span>
+        </div>
+        <div class="step-progress-item pending" id="ia-step-4">
+          <span class="step-icon">4</span>
+          <span>Synthesizing evidence-grounded agronomic advisory...</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="ia-errors" class="alert alert-danger hidden" style="margin-top: 1rem;" aria-live="polite"></div>
   </form>
 
   <!-- Results Section -->
-  <div id="ia-results-panel" class="hidden" style="margin-top: 2rem; border-top: 2px solid var(--border); padding-top: 1.5rem;">
+  <div id="ia-results-panel" class="hidden" style="margin-top: 2rem; border-top: 2px solid var(--border); padding-top: 1.5rem;" aria-live="polite">
     <!-- System Status Banner -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-      <h3 style="margin: 0;">Analysis Results</h3>
+      <h3 style="margin: 0; font-size: 1.35rem;">Analysis &amp; Advisory Results</h3>
       <div id="ia-system-status-badge" class="status-badge ok">Normal</div>
     </div>
     <div id="ia-degraded-banner" class="alert alert-warning hidden" style="margin-bottom: 1rem;"></div>
 
     <!-- UI Separation Grid -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
-      <!-- Card A: ML Predictions -->
+      <!-- Card A: ML Predictions (Separated Diagnosis vs Recommendation) -->
       <div class="panel" style="background: var(--bg); border: 1px solid var(--border);">
-        <h4 style="margin-top: 0; color: var(--primary);">🤖 Machine Learning Predictions</h4>
+        <h4 style="margin-top: 0; color: var(--primary);">🎯 Farm Diagnostic &amp; Suitability Predictions</h4>
         
-        <div style="margin-bottom: 1rem;">
-          <span class="muted" style="font-size: 0.85rem;">Plant Leaf Disease (YOLOv8)</span>
-          <h3 id="ia-disease-name" style="margin: 0.2rem 0; color: var(--danger); font-size: 1.25rem;">—</h3>
-          <p class="small" style="margin: 0.2rem 0;">Confidence: <strong id="ia-disease-conf">—</strong></p>
-          <p class="small muted" style="margin-top: 0.5rem; margin-bottom: 0.25rem;">Top-5 Disease Probabilities:</p>
+        <!-- Sub-card A1: Current Leaf Disease Diagnosis -->
+        <div style="background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+          <span class="eyebrow" style="color: var(--danger);">Current Standing Crop Diagnosis</span>
+          <p class="small muted" style="margin: 0.1rem 0 0.4rem;">Identified from uploaded photograph: <strong id="ia-disease-filename" style="color: var(--text);">—</strong></p>
+          <h3 id="ia-disease-name" style="margin: 0.2rem 0; color: var(--danger); font-size: 1.3rem;">—</h3>
+          <p class="small" style="margin: 0.2rem 0;">Diagnostic Confidence: <strong id="ia-disease-conf">—</strong></p>
+          <p class="small muted" style="margin-top: 0.5rem; margin-bottom: 0.25rem;">Ranked Condition Probabilities:</p>
           <ul id="ia-disease-top-list" class="ranked-list" style="margin-top: 0.25rem;"></ul>
         </div>
 
-        <hr style="border: 0; border-top: 1px solid var(--border); margin: 1rem 0;">
-
-        <div>
-          <span class="muted" style="font-size: 0.85rem;">Optimal Crop Recommendation (Random Forest)</span>
-          <h3 id="ia-rec-crop" style="margin: 0.2rem 0; color: var(--primary); font-size: 1.25rem;">—</h3>
-          <p class="small" style="margin: 0.2rem 0;">Confidence: <strong id="ia-crop-conf">—</strong> · Suitability: <strong id="ia-crop-suit">—</strong></p>
-          <p class="small muted" style="margin-top: 0.5rem; margin-bottom: 0.25rem;">Top Recommended Alternatives:</p>
+        <!-- Sub-card A2: Rotational Crop Recommendation -->
+        <div style="background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 1rem;">
+          <span class="eyebrow" style="color: var(--primary);">Rotational / Future Crop Recommendation</span>
+          <p class="small muted" style="margin: 0.1rem 0 0.4rem;">Based on soil nutrients &amp; weather suitability</p>
+          <h3 id="ia-rec-crop" style="margin: 0.2rem 0; color: var(--primary); font-size: 1.3rem;">—</h3>
+          <p class="small" style="margin: 0.2rem 0;">Suitability Score: <strong id="ia-crop-suit">—</strong> · Confidence: <strong id="ia-crop-conf">—</strong></p>
+          <p class="small muted" style="margin-top: 0.4rem; margin-bottom: 0.25rem;">Top Viable Alternatives:</p>
           <ul id="ia-crop-top-list" class="ranked-list" style="margin-top: 0.25rem;"></ul>
         </div>
       </div>
@@ -296,19 +382,19 @@
       <!-- Card B: Verified Evidence -->
       <div class="panel" style="background: var(--bg); border: 1px solid var(--border);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-          <h4 style="margin: 0; color: var(--primary);">📚 Verified Evidence (Phase 9–10)</h4>
+          <h4 style="margin: 0; color: var(--primary);">📚 Verified Agricultural Evidence</h4>
           <span id="ia-evidence-status" class="tag">Status: VERIFIED</span>
         </div>
-        <p class="muted small" style="margin-bottom: 0.75rem;">Filtered through Retrieval Fusion, Neural Reranker, CRAG, and Evidence Validation.</p>
+        <p class="muted small" style="margin-bottom: 0.75rem;">Direct citations verified from regional agricultural university and extension guides.</p>
         <div id="ia-evidence-list" style="max-height: 480px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem;"></div>
       </div>
     </div>
 
-    <!-- Card C: Grounded LLM Advisory -->
+    <!-- Card C: Grounded Agronomic Advisory -->
     <div class="panel" style="margin-top: 1.5rem; border: 2px solid var(--primary-light);">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h4 style="margin: 0; color: var(--primary);">🌱 Grounded Agronomic Advisory (Phase 11)</h4>
-        <span class="advisory-badge grounded">Closed-World Grounded</span>
+        <h4 style="margin: 0; color: var(--primary);">🌱 Agronomic Advisory &amp; Treatment Guidance</h4>
+        <span class="advisory-badge grounded">Verified Agricultural Guidance</span>
       </div>
 
       <div id="ia-advisory-unavailable" class="alert alert-warning hidden"></div>
@@ -326,44 +412,23 @@
             <ul id="ia-adv-treatment" class="ranked-list"></ul>
           </div>
           <div>
-            <h5 style="margin-bottom: 0.5rem; color: var(--primary);">Prevention & Management</h5>
+            <h5 style="margin-bottom: 0.5rem; color: var(--primary);">Prevention &amp; Management</h5>
             <ul id="ia-adv-prevention" class="ranked-list"></ul>
           </div>
         </div>
 
         <div style="margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 0.75rem;">
-          <h5 style="margin-bottom: 0.4rem; color: var(--primary);">Knowledge Citations</h5>
+          <h5 style="margin-bottom: 0.4rem; color: var(--primary);">Verified Knowledge Citations</h5>
           <div id="ia-adv-citations" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
         </div>
       </div>
 
-      <div style="margin-top: 1rem; border-top: 1px dashed var(--border); padding-top: 0.5rem; text-align: right;">
-        <span id="ia-latency-breakdown" class="muted" style="font-size: 0.75rem;"></span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="panel quick-start">
-  <h2>Quick Start</h2>
-  <div class="steps-list">
-    <div class="step-item">
-      <span class="step-badge">A</span>
-      <div>
-        <strong>Train crop model</strong> (if not done): <code>python ml/train.py</code>
-      </div>
-    </div>
-    <div class="step-item">
-      <span class="step-badge">B</span>
-      <div>
-        <strong>Index knowledge base</strong> (optional RAG): <code>python embeddings/create_embedding.py</code>
-      </div>
-    </div>
-    <div class="step-item">
-      <span class="step-badge">C</span>
-      <div>
-        <strong>Run the app</strong>: <code>python app.py</code> → open <code>http://localhost:5000</code>
-      </div>
+      <details class="developer-profiling">
+        <summary>⚙️ Technical Execution Profiling (Developer Only)</summary>
+        <div style="padding-top: 0.4rem;">
+          <span id="ia-latency-breakdown" class="muted" style="font-size: 0.75rem;"></span>
+        </div>
+      </details>
     </div>
   </div>
 </section>

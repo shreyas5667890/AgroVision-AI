@@ -84,11 +84,16 @@ const AgroApp = {
   },
 
   formatDiseaseLabel(name) {
-    return name
-      .replace(/___/g, " — ")
-      .replace(/_/g, " ")
+    if (!name) return "";
+    let clean = name.replace(/___/g, " — ");
+    clean = clean.replace(/_+/g, " ");
+    return clean
       .split(" ")
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .filter((w) => w.length > 0)
+      .map((w) => {
+        if (w === "—") return "—";
+        return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+      })
       .join(" ");
   },
 };

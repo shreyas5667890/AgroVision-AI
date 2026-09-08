@@ -87,15 +87,22 @@ function renderResults(data) {
   const confPct = (data.confidence * 100).toFixed(1);
   document.getElementById("disease-confidence").textContent = `${confPct}%`;
   document.getElementById("disease-model").textContent = data.model.name;
-  document.getElementById("disease-filename").textContent = data.image;
+  document.getElementById("disease-filename").textContent = selectedFile ? selectedFile.name : data.image;
 
   document.getElementById("disease-bar").style.width = `${Math.min(data.confidence * 100, 100)}%`;
 
   const list = document.getElementById("disease-top-list");
   list.innerHTML = "";
+  const seenLabels = new Set();
   data.top_predictions.forEach((item, i) => {
     const li = document.createElement("li");
-    li.textContent = `${i + 1}. ${window.AgroApp.formatDiseaseLabel(item.disease)} — ${(item.confidence * 100).toFixed(1)}%`;
+    let formatted = window.AgroApp.formatDiseaseLabel(item.disease);
+    if (seenLabels.has(formatted)) {
+      formatted += " (Secondary Class Variant)";
+    } else {
+      seenLabels.add(formatted);
+    }
+    li.textContent = `${i + 1}. ${formatted} — ${(item.confidence * 100).toFixed(1)}%`;
     list.appendChild(li);
   });
 }

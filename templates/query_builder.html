@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 
-{% block title %}Query Builder | AgroVision AI{% endblock %}
+{% block title %}Knowledge Search | AgroVision AI{% endblock %}
 
 {% block header %}
 <header class="page-hero compact">
   <div class="container header-row">
     <div>
-      <h1>Agricultural Query Builder</h1>
-      <p>Convert ML output into RAG-ready queries for the knowledge system</p>
+      <span class="eyebrow">Verified Extension Search</span>
+      <h1>Agricultural Knowledge Search</h1>
+      <p>Search university packages of practice, disease treatments, and agronomic management guidelines</p>
     </div>
   </div>
 </header>
@@ -17,34 +18,98 @@
 
 {% block content %}
 <section class="panel">
-  <h2>ML Output Payload</h2>
-  <p class="muted">Auto-filled from crop recommendation, or paste/edit JSON manually.</p>
-  <textarea id="ml-payload" rows="16" class="code-block editable"></textarea>
-  <div class="actions">
-    <button class="btn primary" id="generate-query-btn">Build Query</button>
-    <button class="btn secondary" id="retrieve-rag-btn">Retrieve Knowledge</button>
-    <button class="btn ghost" id="auto-run-btn">Auto: Build + Retrieve</button>
-    <button class="btn accent" id="generate-advisory-btn">Generate Advisory</button>
+  <h2 style="margin-top: 0; color: var(--primary);">Search Agricultural Knowledge</h2>
+  <p class="muted small">Select your crop and condition, or ask a specific question. The system will retrieve verified citations from agricultural extension manuals.</p>
+
+  <div style="display: flex; flex-direction: column; gap: 0.9rem; margin-top: 1rem;">
+    <!-- Crop Selector -->
+    <label class="field" for="qb-crop-select">
+      <span>Current Crop</span>
+      <select id="qb-crop-select" class="form-input">
+        <option value="Tomato">Tomato</option>
+        <option value="Potato">Potato</option>
+        <option value="Corn">Corn / Maize</option>
+        <option value="Rice">Rice</option>
+        <option value="Wheat">Wheat</option>
+        <option value="Cotton">Cotton</option>
+        <option value="Apple">Apple</option>
+        <option value="Grape">Grape</option>
+        <option value="Chili">Chili / Pepper</option>
+        <option value="other">Other Crop...</option>
+      </select>
+      <input type="text" id="qb-crop-custom" class="hidden" placeholder="Enter crop name..." style="margin-top: 0.35rem;">
+    </label>
+
+    <!-- Disease / Condition Selector -->
+    <label class="field" for="qb-disease-select">
+      <span>Condition / Disease</span>
+      <select id="qb-disease-select" class="form-input">
+        <option value="Early Blight">Early Blight</option>
+        <option value="Late Blight">Late Blight</option>
+        <option value="Bacterial Spot">Bacterial Spot</option>
+        <option value="Powdery Mildew">Powdery Mildew</option>
+        <option value="Leaf Blast">Leaf Blast</option>
+        <option value="Common Rust">Common Rust</option>
+        <option value="Healthy">Healthy (General Agronomy)</option>
+        <option value="other">Other Condition...</option>
+      </select>
+      <input type="text" id="qb-disease-custom" class="hidden" placeholder="Enter disease or condition..." style="margin-top: 0.35rem;">
+    </label>
+
+    <!-- Topic Assistance Chips -->
+    <div>
+      <span style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted);">What do you need help with?</span>
+      <div class="topic-chips" id="qb-topic-chips">
+        <button type="button" class="topic-chip active" data-topic="treatment">💊 Treatment</button>
+        <button type="button" class="topic-chip" data-topic="symptoms">🔍 Symptoms</button>
+        <button type="button" class="topic-chip" data-topic="prevention">🛡️ Prevention</button>
+        <button type="button" class="topic-chip" data-topic="cultivation">🌾 Cultivation</button>
+        <button type="button" class="topic-chip" data-topic="nutrients">🧪 Nutrient Management</button>
+      </div>
+    </div>
+
+    <!-- Question Input -->
+    <label class="field" for="qb-question-input">
+      <span>Question / Inquiry</span>
+      <textarea id="qb-question-input" rows="3" placeholder="What are the recommended evidence-based treatments and organic fungicides?"></textarea>
+    </label>
   </div>
-  <div id="qb-errors" class="alert hidden"></div>
+
+  <div class="actions" style="margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+    <button class="btn primary" id="generate-query-btn">Search Knowledge</button>
+    <button class="btn secondary" id="retrieve-rag-btn">Retrieve Evidence Chunks</button>
+    <button class="btn accent" id="generate-advisory-btn">Generate Full Advisory</button>
+  </div>
+
+  <!-- Collapsible Developer Section -->
+  <details class="developer-profiling" style="margin-top: 1.25rem;">
+    <summary>Developer: Direct ML Payload (JSON)</summary>
+    <p class="muted small" style="margin-top: 0.4rem;">Synchronized with the form above. Developers can inspect or edit raw context directly.</p>
+    <textarea id="ml-payload" rows="10" class="code-block editable" style="font-size: 0.8rem;"></textarea>
+    <div style="margin-top: 0.5rem;">
+      <button class="btn ghost small" id="auto-run-btn">Auto: Build + Retrieve</button>
+    </div>
+  </details>
+
+  <div id="qb-errors" class="alert alert-danger hidden" style="margin-top: 0.75rem;"></div>
 </section>
 
 <section class="panel">
-  <h2>Generated Query</h2>
-  <pre id="primary-query" class="code-block">Run the query builder to see output.</pre>
+  <h2 style="margin-top: 0; color: var(--primary);">Search Query</h2>
+  <pre id="primary-query" class="code-block" style="white-space: pre-wrap; font-size: 0.88rem;">Select parameters and click "Search Knowledge" to generate targeted search query.</pre>
 
-  <h3>Follow-up Queries</h3>
+  <h3 style="margin-top: 1.25rem; font-size: 1.1rem;">Follow-up Exploration Queries</h3>
   <ul id="follow-up-list" class="ranked-list"></ul>
 
-  <h3>Retrieved Knowledge Chunks</h3>
+  <h3 style="margin-top: 1.25rem; font-size: 1.1rem;">Verified Knowledge Citations</h3>
   <div id="rag-results" class="rag-results">
-    <p class="muted">No retrieval performed yet.</p>
+    <p class="muted small">No knowledge citations retrieved yet.</p>
   </div>
 </section>
 
 <section class="panel full-width hidden" id="advisory-panel">
   <div class="header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-    <h2>Grounded Agricultural Advisory</h2>
+    <h2>Verified Agricultural Advisory</h2>
     <div id="advisory-status-badge" class="advisory-badge grounded">Grounded</div>
   </div>
 
@@ -57,7 +122,7 @@
         <strong id="adv-crop">-</strong>
       </div>
       <div class="metric-card">
-        <span>Predicted Disease</span>
+        <span>Condition / Disease</span>
         <strong id="adv-disease">-</strong>
       </div>
       <div class="metric-card">
@@ -70,7 +135,7 @@
       </div>
     </div>
 
-    <div id="adv-uncertainty-alert" class="advisory-alert hidden"></div>
+    <div id="adv-uncertainty-alert" class="alert alert-warning hidden"></div>
 
     <div class="advisory-section">
       <h4>Clinical Symptoms</h4>
@@ -83,7 +148,7 @@
     </div>
 
     <div class="advisory-section">
-      <h4>Prevention & Agronomic Management</h4>
+      <h4>Prevention &amp; Agronomic Management</h4>
       <ul id="adv-prevention" class="ranked-list"></ul>
     </div>
 
@@ -92,10 +157,10 @@
       <div id="adv-citations"></div>
     </div>
 
-    <div class="advisory-section">
-      <h4>Raw JSON Payload</h4>
-      <pre id="adv-raw-json" class="code-block" style="max-height: 250px;"></pre>
-    </div>
+    <details class="developer-profiling" style="margin-top: 1.25rem;">
+      <summary>Developer: Raw Advisory JSON Payload</summary>
+      <pre id="adv-raw-json" class="code-block" style="max-height: 250px; font-size: 0.8rem;"></pre>
+    </details>
   </div>
 </section>
 {% endblock %}

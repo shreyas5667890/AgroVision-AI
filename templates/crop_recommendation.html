@@ -6,8 +6,8 @@
 <header class="page-hero compact">
   <div class="container header-row">
     <div>
-      <h1>Crop & Soil Recommendation</h1>
-      <p>ML pipeline — enter soil & weather parameters for crop prediction</p>
+      <h1>Crop Suitability Recommendation</h1>
+      <p>Predict optimal crops based on soil nutrients and local climate conditions</p>
     </div>
   </div>
 </header>
@@ -19,61 +19,199 @@
 <section class="panel">
   <form id="crop-form">
     <div class="section-block">
-      <h2>Soil Parameters</h2>
+      <h2>1. Basic Soil Nutrients &amp; Climate</h2>
+      <p class="muted small" style="margin-top: 0.2rem; margin-bottom: 0.75rem;">
+        Essential parameters from your soil health card and local weather.
+      </p>
       <div class="field-grid">
-        {% for key, field in soil_fields.items() %}
-        <label class="field">
-          <span>{{ field.label }}{% if field.synthetic %} <em class="tag">synthetic</em>{% endif %}</span>
-          <input type="number" step="any" name="{{ key }}" data-feature="{{ key }}" required
-                 min="{{ field.min }}" max="{{ field.max }}"
-                 placeholder="{{ field.min }} – {{ field.max }} {{ field.unit }}">
-          <small>{{ field.description }}</small>
+        <label class="field" for="crop-field-N">
+          <span>Nitrogen (N)</span>
+          <input type="number" step="any" id="crop-field-N" name="N" data-feature="N" required
+                 min="0" max="140" placeholder="0 – 140 kg/ha">
+          <small>Nitrogen content in soil</small>
+          <span class="field-error hidden" id="err-N"></span>
         </label>
-        {% endfor %}
+        <label class="field" for="crop-field-P">
+          <span>Phosphorus (P)</span>
+          <input type="number" step="any" id="crop-field-P" name="P" data-feature="P" required
+                 min="5" max="145" placeholder="5 – 145 kg/ha">
+          <small>Phosphorus content in soil</small>
+          <span class="field-error hidden" id="err-P"></span>
+        </label>
+        <label class="field" for="crop-field-K">
+          <span>Potassium (K)</span>
+          <input type="number" step="any" id="crop-field-K" name="K" data-feature="K" required
+                 min="5" max="205" placeholder="5 – 205 kg/ha">
+          <small>Potassium content in soil</small>
+          <span class="field-error hidden" id="err-K"></span>
+        </label>
+        <label class="field" for="crop-field-ph">
+          <span>Soil pH</span>
+          <input type="number" step="any" id="crop-field-ph" name="ph" data-feature="ph" required
+                 min="3.5" max="10.0" placeholder="3.5 – 10.0">
+          <small>Soil acidity/alkalinity</small>
+          <span class="field-error hidden" id="err-ph"></span>
+        </label>
+        <label class="field" for="crop-field-temperature">
+          <span>Air Temperature (°C)</span>
+          <input type="number" step="any" id="crop-field-temperature" name="temperature" data-feature="temperature" required
+                 min="8" max="44" placeholder="8 – 44 °C">
+          <small>Mean air temperature</small>
+          <span class="field-error hidden" id="err-temperature"></span>
+        </label>
+        <label class="field" for="crop-field-humidity">
+          <span>Relative Humidity (%)</span>
+          <input type="number" step="any" id="crop-field-humidity" name="humidity" data-feature="humidity" required
+                 min="14" max="100" placeholder="14 – 100 %">
+          <small>Relative atmospheric humidity</small>
+          <span class="field-error hidden" id="err-humidity"></span>
+        </label>
+        <label class="field" for="crop-field-rainfall">
+          <span>Rainfall (mm)</span>
+          <input type="number" step="any" id="crop-field-rainfall" name="rainfall" data-feature="rainfall" required
+                 min="20" max="300" placeholder="20 – 300 mm">
+          <small>Seasonal rainfall</small>
+          <span class="field-error hidden" id="err-rainfall"></span>
+        </label>
+      </div>
+
+      <!-- Auto-calculated NPK Metrics -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.9rem;">
+        <label class="field field-calculated" for="crop-field-total_npk">
+          <span>Total NPK <span class="calculated-badge">✓ Auto (N+P+K)</span></span>
+          <input type="number" step="any" id="crop-field-total_npk" name="total_npk" data-feature="total_npk" readonly
+                 min="17" max="385" placeholder="17 – 385 kg/ha">
+          <small>Sum of N, P, and K</small>
+          <span class="field-error hidden" id="err-total_npk"></span>
+        </label>
+        <label class="field field-calculated" for="crop-field-npk_balance_index">
+          <span>NPK Balance Index <span class="calculated-badge">✓ Auto ((N+P+K)/3)</span></span>
+          <input type="number" step="any" id="crop-field-npk_balance_index" name="npk_balance_index" data-feature="npk_balance_index" readonly
+                 min="5" max="130" placeholder="5 – 130">
+          <small>NPK balance ratio</small>
+          <span class="field-error hidden" id="err-npk_balance_index"></span>
+        </label>
       </div>
     </div>
 
-    <div class="section-block">
-      <h2>Weather / Environment</h2>
-      <div class="field-grid">
-        {% for key, field in weather_fields.items() %}
-        <label class="field">
-          <span>{{ field.label }}{% if field.synthetic %} <em class="tag">synthetic</em>{% endif %}</span>
-          <input type="number" step="any" name="{{ key }}" data-feature="{{ key }}" required
-                 min="{{ field.min }}" max="{{ field.max }}"
-                 placeholder="{{ field.min }} – {{ field.max }} {{ field.unit }}">
-          <small>{{ field.description }}</small>
-        </label>
-        {% endfor %}
+    <!-- Progressive Disclosure: Advanced Parameters Accordion -->
+    <div class="accordion-card" style="margin-bottom: 1.25rem;">
+      <button type="button" class="accordion-header" id="crop-toggle-advanced" aria-expanded="false">
+        <span>🔬 Advanced Agronomic &amp; Weather Parameters (11 Optional)</span>
+        <span class="arrow-icon">▼</span>
+      </button>
+      <div class="accordion-content" id="crop-advanced-content">
+        <p class="muted small" style="margin-top: 0; margin-bottom: 0.75rem;">
+          These parameters refine model suitability scoring. Standard regional defaults are applied automatically if left blank.
+        </p>
+        <div class="field-grid">
+          <label class="field" for="crop-field-soil_moisture_pct">
+            <span>Soil Moisture (%)</span>
+            <input type="number" step="any" id="crop-field-soil_moisture_pct" name="soil_moisture_pct" data-feature="soil_moisture_pct"
+                   min="5" max="40" placeholder="5 – 40 %">
+            <small>Volumetric soil moisture</small>
+            <span class="field-error hidden" id="err-soil_moisture_pct"></span>
+          </label>
+          <label class="field" for="crop-field-organic_carbon_g_kg">
+            <span>Organic Carbon (g/kg)</span>
+            <input type="number" step="any" id="crop-field-organic_carbon_g_kg" name="organic_carbon_g_kg" data-feature="organic_carbon_g_kg"
+                   min="3" max="19" placeholder="3 – 19 g/kg">
+            <small>Soil organic carbon</small>
+            <span class="field-error hidden" id="err-organic_carbon_g_kg"></span>
+          </label>
+          <label class="field" for="crop-field-electrical_conductivity_dS_m">
+            <span>Electrical Conductivity</span>
+            <input type="number" step="any" id="crop-field-electrical_conductivity_dS_m" name="electrical_conductivity_dS_m" data-feature="electrical_conductivity_dS_m"
+                   min="0.05" max="1.1" placeholder="0.05 – 1.10 dS/m">
+            <small>Soil salinity proxy</small>
+            <span class="field-error hidden" id="err-electrical_conductivity_dS_m"></span>
+          </label>
+          <label class="field" for="crop-field-soil_temperature_c">
+            <span>Soil Temp (°C)</span>
+            <input type="number" step="any" id="crop-field-soil_temperature_c" name="soil_temperature_c" data-feature="soil_temperature_c"
+                   min="7" max="44" placeholder="7 – 44 °C">
+            <small>Soil temperature</small>
+            <span class="field-error hidden" id="err-soil_temperature_c"></span>
+          </label>
+          <label class="field" for="crop-field-temperature_min_c">
+            <span>Minimum Temp (°C)</span>
+            <input type="number" step="any" id="crop-field-temperature_min_c" name="temperature_min_c" data-feature="temperature_min_c"
+                   min="2" max="40" placeholder="2 – 40 °C">
+            <small>Daily minimum temperature</small>
+            <span class="field-error hidden" id="err-temperature_min_c"></span>
+          </label>
+          <label class="field" for="crop-field-temperature_max_c">
+            <span>Maximum Temp (°C)</span>
+            <input type="number" step="any" id="crop-field-temperature_max_c" name="temperature_max_c" data-feature="temperature_max_c"
+                   min="12" max="50" placeholder="12 – 50 °C">
+            <small>Daily maximum temperature</small>
+            <span class="field-error hidden" id="err-temperature_max_c"></span>
+          </label>
+          <label class="field" for="crop-field-wind_speed_m_s">
+            <span>Wind Speed (m/s)</span>
+            <input type="number" step="any" id="crop-field-wind_speed_m_s" name="wind_speed_m_s" data-feature="wind_speed_m_s"
+                   min="0.3" max="6" placeholder="0.3 – 6.0 m/s">
+            <small>Average wind speed</small>
+            <span class="field-error hidden" id="err-wind_speed_m_s"></span>
+          </label>
+          <label class="field" for="crop-field-solar_radiation_MJ_m2_day">
+            <span>Solar Radiation</span>
+            <input type="number" step="any" id="crop-field-solar_radiation_MJ_m2_day" name="solar_radiation_MJ_m2_day" data-feature="solar_radiation_MJ_m2_day"
+                   min="9" max="28" placeholder="9 – 28 MJ/m²">
+            <small>Solar radiation flux</small>
+            <span class="field-error hidden" id="err-solar_radiation_MJ_m2_day"></span>
+          </label>
+          <label class="field" for="crop-field-vpd_kPa">
+            <span>VPD (kPa)</span>
+            <input type="number" step="any" id="crop-field-vpd_kPa" name="vpd_kPa" data-feature="vpd_kPa"
+                   min="0.01" max="4.0" placeholder="0.01 – 4.0 kPa">
+            <small>Vapour pressure deficit</small>
+            <span class="field-error hidden" id="err-vpd_kPa"></span>
+          </label>
+          <label class="field" for="crop-field-reference_et0_mm_day">
+            <span>Reference ET₀</span>
+            <input type="number" step="any" id="crop-field-reference_et0_mm_day" name="reference_et0_mm_day" data-feature="reference_et0_mm_day"
+                   min="2.5" max="7.6" placeholder="2.5 – 7.6 mm/day">
+            <small>Reference evapotranspiration</small>
+            <span class="field-error hidden" id="err-reference_et0_mm_day"></span>
+          </label>
+          <label class="field" for="crop-field-soil_fertility_index">
+            <span>Soil Fertility Index</span>
+            <input type="number" step="any" id="crop-field-soil_fertility_index" name="soil_fertility_index" data-feature="soil_fertility_index"
+                   min="0.03" max="0.67" placeholder="0.03 – 0.67">
+            <small>Composite fertility score</small>
+            <span class="field-error hidden" id="err-soil_fertility_index"></span>
+          </label>
+        </div>
       </div>
     </div>
 
     <div class="actions">
-      <button type="submit" class="btn primary" id="predict-btn">Predict Crop</button>
-      <button type="button" class="btn ghost" id="sample-btn">Load Sample Input</button>
+      <button type="submit" class="btn primary" id="predict-btn">Predict Optimal Crop</button>
+      <button type="button" class="btn ghost" id="sample-btn">Load Realistic Farm Sample</button>
     </div>
-    <div id="form-errors" class="alert hidden"></div>
+    <div id="form-errors" class="alert hidden" aria-live="polite"></div>
   </form>
 </section>
 
-<section class="panel results-panel hidden" id="results-panel">
+<section class="panel results-panel hidden" id="results-panel" aria-live="polite">
   <div class="result-header">
-    <p class="eyebrow">Recommended Crop</p>
+    <p class="eyebrow">Optimal Recommended Crop</p>
     <h2 id="recommended-crop">—</h2>
   </div>
 
   <div class="metric-grid">
     <div class="metric-card">
-      <span>Confidence</span>
-      <strong id="confidence-value">—</strong>
-    </div>
-    <div class="metric-card">
       <span>Suitability Score</span>
       <strong id="suitability-value">—</strong>
     </div>
     <div class="metric-card">
-      <span>Model</span>
-      <strong id="model-name">—</strong>
+      <span>Model Confidence</span>
+      <strong id="confidence-value">—</strong>
+    </div>
+    <div class="metric-card">
+      <span>Recommendation Model</span>
+      <strong id="model-name">AI Suitability Classifier</strong>
     </div>
   </div>
 
@@ -82,22 +220,22 @@
   </div>
 
   <div class="section-block">
-    <h3>Top 3 Recommendations</h3>
+    <h3>Top Recommended Alternatives</h3>
     <ul id="top-list" class="ranked-list"></ul>
   </div>
 
   <div class="section-block">
-    <h3>Why this crop?</h3>
+    <h3>Key Factors Influencing This Prediction</h3>
     <ul id="explanation-list" class="factor-list"></ul>
   </div>
 
-  <div class="section-block">
-    <h3>Input Summary</h3>
-    <pre id="input-summary" class="code-block"></pre>
-  </div>
+  <details class="developer-profiling" style="margin-top: 1rem;">
+    <summary>Inspect Input Parameters Summary</summary>
+    <pre id="input-summary" class="code-block" style="margin-top: 0.5rem;"></pre>
+  </details>
 
   <button type="button" class="btn primary wide" id="query-builder-btn">
-    Generate Agricultural Query →
+    Search Knowledge Base for Cultivation Guidelines →
   </button>
 </section>
 {% endblock %}
