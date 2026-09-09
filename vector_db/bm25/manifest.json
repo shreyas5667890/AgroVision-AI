@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "created_at": "2026-09-09T11:48:47.029812+00:00",
+  "created_at": "2026-09-09T12:09:12.283325+00:00",
   "total_chunks": 1631,
   "corpus_fingerprint": "6764dbc77c73a9104df105cf14e961048b645ce549b6a731a05fe1e9c8a275a8",
   "storage_dir": "vector_db\\bm25",
