@@ -21,6 +21,7 @@ from llm.provider import (
     GoogleGenAIProvider,
     LLMProvider,
     MockLLMProvider,
+    OpenRouterProvider,
     get_llm_provider,
 )
 from llm.response_validator import ResponseValidator
@@ -29,6 +30,7 @@ __all__ = [
     "LLMProvider",
     "BaseLLMProvider",
     "GoogleGenAIProvider",
+    "OpenRouterProvider",
     "MockLLMProvider",
     "get_llm_provider",
     "ResponseValidator",

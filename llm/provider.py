@@ -150,6 +150,224 @@ class GoogleGenAIProvider(LLMProvider):
         return f"GoogleGenAIProvider(model={self.model_name}, temp={self.temperature}, timeout={self.timeout})"
 
 
+class OpenRouterProvider(LLMProvider):
+    """
+    Live LLM provider backed by OpenRouter via its OpenAI-compatible chat completions API.
+    """
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        model_name: str | None = None,
+        base_url: str | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+        timeout: int | None = None,
+        http_referer: str | None = None,
+        x_title: str | None = None,
+    ) -> None:
+        self.api_key = (
+            api_key
+            or getattr(config, "OPENROUTER_API_KEY", "")
+            or getattr(config, "LLM_API_KEY", "")
+        )
+        self.model_name = (
+            model_name
+            or getattr(config, "OPENROUTER_MODEL", "")
+            or "openai/gpt-5"
+        )
+        self.base_url = (
+            base_url
+            or getattr(config, "OPENROUTER_BASE_URL", "")
+            or "https://openrouter.ai/api/v1/chat/completions"
+        )
+        self.temperature = (
+            temperature
+            if temperature is not None
+            else getattr(config, "LLM_TEMPERATURE", 0.1)
+        )
+        self.max_tokens = (
+            max_tokens
+            if max_tokens is not None
+            else getattr(config, "LLM_MAX_TOKENS", 2048)
+        )
+        self.timeout = (
+            timeout
+            if timeout is not None
+            else getattr(config, "LLM_TIMEOUT", 30)
+        )
+        self.http_referer = (
+            http_referer
+            if http_referer is not None
+            else getattr(config, "OPENROUTER_HTTP_REFERER", "")
+        )
+        self.x_title = (
+            x_title
+            if x_title is not None
+            else getattr(config, "OPENROUTER_X_TITLE", "AgroVision AI")
+        )
+
+        if not self.api_key:
+            raise ValueError("OpenRouterProvider requires a non-empty API key.")
+
+    def _redact_key(self, text: str) -> str:
+        """Redact API key from any error message or log string."""
+        if self.api_key and self.api_key in text:
+            return text.replace(self.api_key, "[REDACTED_API_KEY]")
+        return text
+
+    def generate(
+        self,
+        prompt: str,
+        system_prompt: str | None = None,
+        **kwargs: Any,
+    ) -> str:
+        """
+        Call OpenRouter chat completions API to generate structured content.
+
+        Args:
+            prompt: User synthesis prompt.
+            system_prompt: Optional system prompt with closed-world constraints.
+            **kwargs: Extra parameters (user_prompt, system_prompt).
+
+        Returns:
+            str: Raw text/JSON response string.
+        """
+        import requests
+
+        user_prompt = kwargs.get("user_prompt") or prompt
+        sys_prompt = kwargs.get("system_prompt") or system_prompt
+
+        messages: list[dict[str, str]] = []
+        if sys_prompt:
+            messages.append({"role": "system", "content": sys_prompt})
+        messages.append({"role": "user", "content": user_prompt})
+
+        payload: dict[str, Any] = {
+            "model": self.model_name,
+            "messages": messages,
+            "max_tokens": self.max_tokens,
+            "temperature": self.temperature,
+            "response_format": {"type": "json_object"},
+        }
+
+        headers: dict[str, str] = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+        }
+        if self.http_referer:
+            headers["HTTP-Referer"] = self.http_referer
+        if self.x_title:
+            headers["X-Title"] = self.x_title
+
+        try:
+            response = requests.post(
+                self.base_url,
+                json=payload,
+                headers=headers,
+                timeout=self.timeout,
+            )
+            # If model rejects response_format (some models return 400), retry without it
+            if response.status_code == 400 and "response_format" in response.text.lower():
+                logger.info(
+                    "OpenRouter model '%s' does not support response_format; retrying without it.",
+                    self.model_name,
+                )
+                payload_no_rf = dict(payload)
+                payload_no_rf.pop("response_format", None)
+                response = requests.post(
+                    self.base_url,
+                    json=payload_no_rf,
+                    headers=headers,
+                    timeout=self.timeout,
+                )
+        except requests.exceptions.Timeout as texc:
+            logger.error("OpenRouter request timed out after %s seconds", self.timeout)
+            raise TimeoutError(f"OpenRouter API request timed out after {self.timeout}s") from texc
+        except requests.exceptions.ConnectionError as cexc:
+            clean_err = self._redact_key(str(cexc))
+            logger.error("OpenRouter connection failed: %s", clean_err)
+            raise RuntimeError(f"OpenRouter connection failed: {clean_err}") from cexc
+        except requests.exceptions.RequestException as rexc:
+            clean_err = self._redact_key(str(rexc))
+            logger.error("OpenRouter request failed: %s", clean_err)
+            raise RuntimeError(f"OpenRouter request failed: {clean_err}") from rexc
+
+        # Handle HTTP error status codes
+        if response.status_code != 200:
+            clean_body = self._redact_key(response.text[:300])
+            logger.error("OpenRouter returned HTTP %d: %s", response.status_code, clean_body)
+
+            if response.status_code == 401:
+                raise RuntimeError(
+                    f"OpenRouter authentication failed (401): Invalid or missing API key. {clean_body}"
+                )
+            if response.status_code == 402:
+                raise RuntimeError(
+                    f"OpenRouter payment required (402): Insufficient account credits or token budget exceeded. {clean_body}"
+                )
+            if response.status_code == 403:
+                raise RuntimeError(
+                    f"OpenRouter access forbidden (403): Check model permissions or account limits. {clean_body}"
+                )
+            if response.status_code == 429:
+                raise RuntimeError(
+                    f"OpenRouter rate limit exceeded (429): Quota exhausted or rate limited. {clean_body}"
+                )
+            if response.status_code >= 500:
+                raise RuntimeError(
+                    f"OpenRouter server error ({response.status_code}): Service temporarily unavailable. {clean_body}"
+                )
+            raise RuntimeError(
+                f"OpenRouter API error ({response.status_code}): {clean_body}"
+            )
+
+        # Parse JSON response
+        try:
+            data = response.json()
+        except Exception as jexc:
+            clean_text = self._redact_key(response.text[:200])
+            logger.error("OpenRouter returned malformed JSON: %s", clean_text)
+            raise RuntimeError(f"OpenRouter returned malformed JSON: {clean_text}") from jexc
+
+        if not isinstance(data, dict):
+            raise RuntimeError("OpenRouter returned non-dictionary JSON response.")
+
+        if "error" in data and data["error"]:
+            err_msg = self._redact_key(str(data["error"]))
+            raise RuntimeError(f"OpenRouter returned error: {err_msg}")
+
+        if "choices" not in data:
+            raise RuntimeError("OpenRouter response missing 'choices' field.")
+
+        choices = data["choices"]
+        if not isinstance(choices, list) or len(choices) == 0:
+            raise RuntimeError("OpenRouter response contains empty 'choices' list.")
+
+        choice = choices[0]
+        if not isinstance(choice, dict):
+            raise RuntimeError("OpenRouter choice item is not a dictionary.")
+
+        if "message" not in choice:
+            raise RuntimeError("OpenRouter response missing 'message' in choice.")
+
+        message = choice["message"]
+        if not isinstance(message, dict):
+            raise RuntimeError("OpenRouter message item is not a dictionary.")
+
+        if "content" not in message:
+            raise RuntimeError("OpenRouter response missing 'content' in message.")
+
+        content = message["content"]
+        if content is None or not str(content).strip():
+            raise RuntimeError("OpenRouter response contains empty content.")
+
+        return str(content).strip()
+
+    def __repr__(self) -> str:
+        return f"OpenRouterProvider(model={self.model_name}, temp={self.temperature}, timeout={self.timeout})"
+
+
 class MockLLMProvider(LLMProvider):
     """
     Deterministic, closed-world grounded Mock LLM provider for offline testing, CI, and validation.
@@ -454,7 +672,7 @@ def get_llm_provider(
     Factory to obtain the configured LLM synthesis provider.
 
     Args:
-        provider_name: Override provider ('google', 'mock').
+        provider_name: Override provider ('google', 'gemini', 'openrouter', 'mock').
         api_key: Override API key.
         model_name: Override model name.
         timeout: Override request timeout in seconds.
@@ -480,6 +698,27 @@ def get_llm_provider(
         else:
             logger.info(
                 "LLM_API_KEY / GOOGLE_API_KEY not found in environment; falling back to MockLLMProvider for offline execution."
+            )
+            return MockLLMProvider()
+
+    if selected == "openrouter":
+        openrouter_key = (
+            api_key
+            if api_key is not None
+            else (getattr(config, "OPENROUTER_API_KEY", "") or getattr(config, "LLM_API_KEY", ""))
+        )
+        if openrouter_key:
+            logger.info("Initializing OpenRouterProvider with configured API key.")
+            return OpenRouterProvider(
+                api_key=openrouter_key,
+                model_name=model_name or getattr(config, "OPENROUTER_MODEL", "openai/gpt-5"),
+                timeout=timeout,
+                temperature=temperature,
+                max_tokens=max_tokens,
+            )
+        else:
+            logger.info(
+                "OPENROUTER_API_KEY not found in environment; falling back to MockLLMProvider for offline execution."
             )
             return MockLLMProvider()
 

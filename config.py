@@ -56,12 +56,20 @@ EVIDENCE_REQUIRE_DISEASE_CONSISTENCY = os.getenv("EVIDENCE_REQUIRE_DISEASE_CONSI
 # LLM Evidence Synthesis Configuration
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "google").lower()
 LLM_MODEL = os.getenv("LLM_MODEL", "gemini-1.5-flash")
-LLM_API_KEY = os.getenv("LLM_API_KEY") or os.getenv("GOOGLE_API_KEY", "")
+LLM_API_KEY = os.getenv("LLM_API_KEY")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "")
 LLM_TIMEOUT = int(os.getenv("LLM_TIMEOUT", "30"))
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.1"))
 LLM_MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "2048"))
 LLM_MAX_VALIDATION_ATTEMPTS = int(os.getenv("LLM_MAX_VALIDATION_ATTEMPTS", "2"))
+
+# OpenRouter Configuration
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-5")
+OPENROUTER_BASE_URL = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1/chat/completions")
+OPENROUTER_HTTP_REFERER = os.getenv("OPENROUTER_HTTP_REFERER", "")
+OPENROUTER_X_TITLE = os.getenv("OPENROUTER_X_TITLE", "AgroVision AI")
+
 
 
 

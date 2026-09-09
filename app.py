@@ -492,9 +492,13 @@ def generate_advisory_endpoint():
     except Exception as exc:
         clean_msg = str(exc)
         # Redact any accidental secret in error message
-        api_key = getattr(config, "LLM_API_KEY", "") or getattr(config, "GOOGLE_API_KEY", "")
-        if api_key and api_key in clean_msg:
-            clean_msg = clean_msg.replace(api_key, "[REDACTED]")
+        for secret in [
+            getattr(config, "LLM_API_KEY", ""),
+            getattr(config, "GOOGLE_API_KEY", ""),
+            getattr(config, "OPENROUTER_API_KEY", ""),
+        ]:
+            if secret and secret in clean_msg:
+                clean_msg = clean_msg.replace(secret, "[REDACTED]")
         return jsonify({
             "success": False,
             "errors": {"generation": clean_msg},
@@ -731,6 +735,7 @@ def analyze_endpoint():
         for secret in [
             getattr(config, "LLM_API_KEY", ""),
             getattr(config, "GOOGLE_API_KEY", ""),
+            getattr(config, "OPENROUTER_API_KEY", ""),
             getattr(config, "NEO4J_PASSWORD", ""),
         ]:
             if secret and secret in err_msg:
