@@ -132,12 +132,21 @@ class GraphImporter:
 
         Returns statistics on nodes and relationships merged.
         """
-        start_time = time.time()
         extractor = GraphExtractor()
         extracted = extractor.extract_all()
+        return self.import_extracted_data(extracted, clear_first=clear_first)
 
-        nodes_data = extracted["nodes"]
-        relationships_data = extracted["relationships"]
+    def import_extracted_data(
+        self,
+        extracted: dict[str, Any],
+        clear_first: bool = False,
+    ) -> dict[str, Any]:
+        """
+        Import arbitrary structured extracted nodes and relationships into Neo4j and fallback store.
+        """
+        start_time = time.time()
+        nodes_data = extracted.get("nodes", {})
+        relationships_data = extracted.get("relationships", [])
 
         stats = {
             "backend": "neo4j",

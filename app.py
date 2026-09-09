@@ -18,8 +18,11 @@ from llm.models import MLPredictionContext
 from llm.rag_service import get_rag_service
 from ml.constants import FEATURE_COLUMNS, PROJECT_ROOT
 from ml.disease_service import ALLOWED_EXTENSIONS, get_disease_service
+from ml.feature_pipeline import build_model_features, calculate_derived_features
 from ml.predict import get_crop_service
+from ml.soil_pdf_service import get_soil_extractor
 from ml.validation import load_feature_ranges, validate_input
+from ml.weather_service import get_weather_service
 from retrieval.evidence_service import validate_retrieval
 from retrieval.query_builder import build_agricultural_query, parse_disease_label
 
@@ -141,6 +144,250 @@ def predict_crop():
         )
     except Exception as exc:
         return jsonify({"success": False, "errors": [str(exc)]}), 500
+
+
+@app.post("/api/soil-report/extract")
+def extract_soil_report():
+    """Extract and normalize soil parameters from uploaded Soil Test Report PDF."""
+    file = (
+        request.files.get("soil_report")
+        or request.files.get("file")
+        or request.files.get("pdf")
+    )
+    if not file or not file.filename:
+        return jsonify({
+            "success": False,
+            "errors": ["Please upload a valid Soil Test Report PDF file."]
+        }), 400
+
+    if not file.filename.lower().endswith(".pdf"):
+        return jsonify({
+            "success": False,
+            "errors": ["Only PDF documents (.pdf) are supported for soil report extraction."]
+        }), 400
+
+    try:
+        pdf_bytes = file.read()
+        if not pdf_bytes or len(pdf_bytes) < 100:
+            return jsonify({
+                "success": False,
+                "errors": ["The uploaded PDF file appears to be empty or corrupted."]
+            }), 400
+
+        extractor = get_soil_extractor()
+        result = extractor.extract_from_pdf(pdf_bytes)
+
+        status_code = 200 if result.get("is_valid") else 200
+        return jsonify(result), status_code
+    except Exception as exc:
+        return jsonify({
+            "success": False,
+            "is_valid": False,
+            "message": "An error occurred while reading the soil report. Please ensure the document is clear.",
+            "errors": [str(exc)]
+        }), 500
+
+
+@app.get("/api/location/search")
+def search_location_endpoint():
+    """Search cities, villages, and districts via Open-Meteo Geocoding API."""
+    query = request.args.get("q", "").strip() or request.args.get("query", "").strip()
+    if not query or len(query) < 2:
+        return jsonify({"success": True, "locations": []})
+
+    service = get_weather_service()
+    locations = service.search_location(query)
+    return jsonify({"success": True, "locations": locations})
+
+
+@app.post("/api/weather/fetch")
+def fetch_weather_endpoint():
+    """Fetch 10 environmental and weather variables for given latitude & longitude."""
+    payload = request.get_json(silent=True) or {}
+    lat = payload.get("latitude") or request.form.get("latitude")
+    lon = payload.get("longitude") or request.form.get("longitude")
+
+    if lat is None or lon is None:
+        return jsonify({
+            "success": False,
+            "errors": ["Latitude and longitude are required to fetch weather parameters."]
+        }), 400
+
+    try:
+        lat_f = float(lat)
+        lon_f = float(lon)
+    except (ValueError, TypeError):
+        return jsonify({
+            "success": False,
+            "errors": [f"Invalid coordinate format: latitude={lat}, longitude={lon}"]
+        }), 400
+
+    service = get_weather_service()
+    try:
+        weather_res = service.fetch_weather_parameters(lat_f, lon_f)
+        return jsonify(weather_res), 200
+    except Exception as exc:
+        return jsonify({
+            "success": False,
+            "errors": [f"Unable to fetch weather data for your location: {exc}"]
+        }), 500
+
+
+@app.post("/api/crop-recommendation/recommend")
+@app.post("/api/recommend")
+def recommend_crop_automated():
+    """
+    Automated Crop Recommendation Pipeline (Phase 13).
+    
+    Accepts:
+    1. Soil Test Report PDF (or pre-extracted soil dictionary)
+    2. Farm Location (latitude, longitude)
+    
+    Automatically extracts soil values, fetches Open-Meteo weather,
+    calculates derived features (total_npk, npk_balance_index, soil_fertility_index),
+    applies fitted scaler, and executes crop recommendation model.
+    """
+    soil_data: dict[str, Any] = {}
+    extraction_report: dict[str, Any] | None = None
+
+    # Step 1: Soil Data Extraction
+    # Check if a PDF file was uploaded
+    uploaded_pdf = (
+        request.files.get("soil_report")
+        or request.files.get("file")
+        or request.files.get("pdf")
+    )
+    if uploaded_pdf and uploaded_pdf.filename:
+        if not uploaded_pdf.filename.lower().endswith(".pdf"):
+            return jsonify({
+                "success": False,
+                "errors": ["The uploaded soil report must be a PDF file (.pdf)."]
+            }), 400
+        try:
+            pdf_bytes = uploaded_pdf.read()
+            extractor = get_soil_extractor()
+            extraction_report = extractor.extract_from_pdf(pdf_bytes)
+            if not extraction_report.get("is_valid"):
+                missing = extraction_report.get("missing_critical_fields", [])
+                missing_str = ", ".join(missing) if missing else "required nutrients"
+                return jsonify({
+                    "success": False,
+                    "errors": [
+                        f"Some essential soil parameters ({missing_str}) could not be read from your report. "
+                        "Please upload a clearer soil-test report or provide values manually."
+                    ],
+                    "extraction_report": extraction_report,
+                }), 400
+            soil_data = extraction_report.get("extracted_soil_data", {})
+        except Exception as exc:
+            return jsonify({
+                "success": False,
+                "errors": [f"Failed to process soil report PDF: {exc}"]
+            }), 400
+    else:
+        # Check if JSON payload or form fields were provided
+        json_payload = request.get_json(silent=True) or {}
+        if isinstance(json_payload.get("soil_data"), dict):
+            soil_data.update(json_payload["soil_data"])
+        elif isinstance(json_payload.get("soil"), dict):
+            soil_data.update(json_payload["soil"])
+        else:
+            # Check direct JSON / form keys
+            for key in ["N", "P", "K", "ph", "organic_carbon_g_kg", "electrical_conductivity_dS_m", "soil_moisture_pct", "soil_temperature_c"]:
+                val = json_payload.get(key) if key in json_payload else request.form.get(key)
+                if val is not None and val != "":
+                    try:
+                        soil_data[key] = float(val)
+                    except ValueError:
+                        pass
+
+    # Step 2: Location & Weather Data
+    json_payload = request.get_json(silent=True) or {}
+    lat = (
+        json_payload.get("latitude")
+        or request.form.get("latitude")
+        or (json_payload.get("location", {}) if isinstance(json_payload.get("location"), dict) else {}).get("latitude")
+    )
+    lon = (
+        json_payload.get("longitude")
+        or request.form.get("longitude")
+        or (json_payload.get("location", {}) if isinstance(json_payload.get("location"), dict) else {}).get("longitude")
+    )
+
+    weather_data: dict[str, Any] = {}
+    weather_summary: str = ""
+
+    if lat is not None and lon is not None:
+        try:
+            weather_service = get_weather_service()
+            weather_res = weather_service.fetch_weather_parameters(float(lat), float(lon))
+            weather_data = weather_res.get("weather_features", {})
+            weather_summary = weather_res.get("summary", "")
+        except Exception as exc:
+            return jsonify({
+                "success": False,
+                "errors": [f"Weather data could not be fetched for your farm location: {exc}"]
+            }), 500
+    elif isinstance(json_payload.get("weather_data"), dict):
+        weather_data = json_payload["weather_data"]
+    elif isinstance(json_payload.get("weather"), dict):
+        weather_data = json_payload["weather"]
+    else:
+        return jsonify({
+            "success": False,
+            "errors": ["Farm location (latitude & longitude) or weather data is required."]
+        }), 400
+
+    # Step 3: Feature Construction & Exact Derived Feature Calculation
+    try:
+        ordered_features, validation_errors = build_model_features(soil_data, weather_data)
+    except Exception as exc:
+        return jsonify({
+            "success": False,
+            "errors": [f"Feature construction error: {exc}"]
+        }), 400
+
+    if validation_errors:
+        return jsonify({
+            "success": False,
+            "errors": validation_errors,
+            "model_features": ordered_features,
+        }), 400
+
+    # Step 4: Run ML Prediction
+    crop_service = get_crop_service()
+    if not crop_service.is_available:
+        return jsonify({
+            "success": False,
+            "errors": ["Crop recommendation model unavailable. Train model with: python ml/train.py"]
+        }), 503
+
+    try:
+        prediction = crop_service.predict(ordered_features)
+        return jsonify({
+            "success": True,
+            "prediction": {
+                "recommended_crop": prediction["recommended_crop"],
+                "confidence": prediction["confidence"],
+                "suitability_score": prediction["suitability_score"],
+                "top_recommendations": prediction["top_recommendations"],
+                "alternatives": prediction["alternatives"],
+            },
+            "soil_data": soil_data,
+            "weather_data": weather_data,
+            "weather_summary": weather_summary,
+            "model_features": ordered_features,
+            "explanation": prediction["explanation"],
+            "model": prediction["model"],
+            "query_builder_payload": prediction["query_builder_payload"],
+            "scoring_note": prediction["scoring_note"],
+            "extraction_report": extraction_report,
+        }), 200
+    except Exception as exc:
+        return jsonify({
+            "success": False,
+            "errors": [f"Model prediction error: {exc}"]
+        }), 500
 
 
 @app.post("/api/disease-detection/predict")

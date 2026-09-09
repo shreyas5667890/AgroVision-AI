@@ -757,7 +757,8 @@ code {
   color: var(--primary);
   font-weight: 600;
 }
-.step-progress-item.completed {
+.step-progress-item.completed,
+.step-progress-item.done {
   color: var(--text);
   font-weight: 500;
 }
@@ -781,7 +782,8 @@ code {
   color: #fff;
   animation: pulse 1s infinite;
 }
-.step-progress-item.completed .step-icon {
+.step-progress-item.completed .step-icon,
+.step-progress-item.done .step-icon {
   background: var(--success);
   color: #fff;
 }

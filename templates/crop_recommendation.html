@@ -6,8 +6,8 @@
 <header class="page-hero compact">
   <div class="container header-row">
     <div>
-      <h1>Crop Suitability Recommendation</h1>
-      <p>Predict optimal crops based on soil nutrients and local climate conditions</p>
+      <h1>🌱 Smart Crop Recommendation</h1>
+      <p>Instant crop suitability predictions using your Soil Test Report PDF &amp; local weather</p>
     </div>
   </div>
 </header>
@@ -16,184 +16,249 @@
 {% block main_class %}container layout-two-col{% endblock %}
 
 {% block content %}
-<section class="panel">
-  <form id="crop-form">
-    <div class="section-block">
-      <h2>1. Basic Soil Nutrients &amp; Climate</h2>
-      <p class="muted small" style="margin-top: 0.2rem; margin-bottom: 0.75rem;">
-        Essential parameters from your soil health card and local weather.
-      </p>
-      <div class="field-grid">
-        <label class="field" for="crop-field-N">
-          <span>Nitrogen (N)</span>
-          <input type="number" step="any" id="crop-field-N" name="N" data-feature="N" required
-                 min="0" max="140" placeholder="0 – 140 kg/ha">
-          <small>Nitrogen content in soil</small>
-          <span class="field-error hidden" id="err-N"></span>
-        </label>
-        <label class="field" for="crop-field-P">
-          <span>Phosphorus (P)</span>
-          <input type="number" step="any" id="crop-field-P" name="P" data-feature="P" required
-                 min="5" max="145" placeholder="5 – 145 kg/ha">
-          <small>Phosphorus content in soil</small>
-          <span class="field-error hidden" id="err-P"></span>
-        </label>
-        <label class="field" for="crop-field-K">
-          <span>Potassium (K)</span>
-          <input type="number" step="any" id="crop-field-K" name="K" data-feature="K" required
-                 min="5" max="205" placeholder="5 – 205 kg/ha">
-          <small>Potassium content in soil</small>
-          <span class="field-error hidden" id="err-K"></span>
-        </label>
-        <label class="field" for="crop-field-ph">
-          <span>Soil pH</span>
-          <input type="number" step="any" id="crop-field-ph" name="ph" data-feature="ph" required
-                 min="3.5" max="10.0" placeholder="3.5 – 10.0">
-          <small>Soil acidity/alkalinity</small>
-          <span class="field-error hidden" id="err-ph"></span>
-        </label>
-        <label class="field" for="crop-field-temperature">
-          <span>Air Temperature (°C)</span>
-          <input type="number" step="any" id="crop-field-temperature" name="temperature" data-feature="temperature" required
-                 min="8" max="44" placeholder="8 – 44 °C">
-          <small>Mean air temperature</small>
-          <span class="field-error hidden" id="err-temperature"></span>
-        </label>
-        <label class="field" for="crop-field-humidity">
-          <span>Relative Humidity (%)</span>
-          <input type="number" step="any" id="crop-field-humidity" name="humidity" data-feature="humidity" required
-                 min="14" max="100" placeholder="14 – 100 %">
-          <small>Relative atmospheric humidity</small>
-          <span class="field-error hidden" id="err-humidity"></span>
-        </label>
-        <label class="field" for="crop-field-rainfall">
-          <span>Rainfall (mm)</span>
-          <input type="number" step="any" id="crop-field-rainfall" name="rainfall" data-feature="rainfall" required
-                 min="20" max="300" placeholder="20 – 300 mm">
-          <small>Seasonal rainfall</small>
-          <span class="field-error hidden" id="err-rainfall"></span>
-        </label>
-      </div>
+<section class="panel" style="display: flex; flex-direction: column; gap: 1.5rem;">
+  
+  <!-- Step 1: Soil Test Report PDF Upload -->
+  <div class="section-block" style="border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; background: var(--panel);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+      <h2 style="font-size: 1.2rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+        <span>📄</span> 1. Soil Test Report
+      </h2>
+      <span class="tag" id="soil-status-tag" style="background: var(--secondary); color: var(--primary-dark);">PDF Required</span>
+    </div>
+    <p class="muted small" style="margin-top: 0.2rem; margin-bottom: 0.9rem;">
+      Upload your official Soil Health Card or laboratory test report (PDF). Soil nutrients will be extracted and converted automatically.
+    </p>
 
-      <!-- Auto-calculated NPK Metrics -->
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.9rem;">
-        <label class="field field-calculated" for="crop-field-total_npk">
-          <span>Total NPK <span class="calculated-badge">✓ Auto (N+P+K)</span></span>
-          <input type="number" step="any" id="crop-field-total_npk" name="total_npk" data-feature="total_npk" readonly
-                 min="17" max="385" placeholder="17 – 385 kg/ha">
-          <small>Sum of N, P, and K</small>
-          <span class="field-error hidden" id="err-total_npk"></span>
-        </label>
-        <label class="field field-calculated" for="crop-field-npk_balance_index">
-          <span>NPK Balance Index <span class="calculated-badge">✓ Auto ((N+P+K)/3)</span></span>
-          <input type="number" step="any" id="crop-field-npk_balance_index" name="npk_balance_index" data-feature="npk_balance_index" readonly
-                 min="5" max="130" placeholder="5 – 130">
-          <small>NPK balance ratio</small>
-          <span class="field-error hidden" id="err-npk_balance_index"></span>
-        </label>
+    <!-- Upload Dropzone -->
+    <div class="upload-zone" id="soil-upload-zone" tabindex="0" role="button" aria-label="Upload Soil Test Report PDF"
+         style="min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; border: 2px dashed var(--border); border-radius: 8px; padding: 1.25rem; text-align: center; background: #fafdfa; transition: all 0.2s ease;">
+      <input type="file" id="soil-pdf-input" name="soil_report" accept=".pdf,application/pdf" hidden>
+      <div id="soil-upload-placeholder">
+        <div style="font-size: 2.2rem; margin-bottom: 0.4rem;">📑</div>
+        <p style="margin: 0.2rem 0; font-weight: 600; color: var(--primary);">Click to upload Soil Test Report PDF or drag &amp; drop</p>
+        <p class="muted" style="margin: 0; font-size: 0.82rem;">Supports digital PDFs and scanned reports — Max 15MB</p>
+      </div>
+      <div id="soil-file-selected" class="hidden" style="display: flex; flex-direction: column; align-items: center; gap: 0.4rem;">
+        <span style="font-size: 1.8rem;">📄</span>
+        <strong id="soil-filename" style="color: var(--primary); word-break: break-all;">—</strong>
+        <span id="soil-filesize" class="muted small">—</span>
+        <button type="button" class="btn ghost small" id="soil-remove-btn" style="margin-top: 0.4rem; padding: 0.25rem 0.6rem;">Change PDF</button>
       </div>
     </div>
 
-    <!-- Progressive Disclosure: Advanced Parameters Accordion -->
+    <!-- Extraction Loading Progress -->
+    <div id="soil-extracting-indicator" class="hidden" style="margin-top: 0.75rem; padding: 0.75rem; background: var(--primary-light); border-radius: 6px; border: 1px solid var(--border);">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <span class="status-dot loading"></span>
+        <span style="font-size: 0.9rem; font-weight: 600; color: var(--primary-dark);">Analyzing PDF &amp; extracting soil nutrients...</span>
+      </div>
+    </div>
+
+    <!-- Extracted Soil Parameters Grid -->
+    <div id="extracted-soil-panel" class="hidden" style="margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.9rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+        <strong style="font-size: 0.9rem; color: var(--primary-dark);">Extracted Soil Nutrients:</strong>
+        <span id="extraction-method-badge" class="small muted">Text Extraction</span>
+      </div>
+      <div id="soil-chips-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem;"></div>
+      <div id="soil-warnings-box" class="alert alert-warning hidden" style="margin-top: 0.75rem; font-size: 0.85rem;"></div>
+    </div>
+  </div>
+
+  <!-- Step 2: Farm Location & Local Climate -->
+  <div class="section-block" style="border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; background: var(--panel);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+      <h2 style="font-size: 1.2rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+        <span>📍</span> 2. Farm Location &amp; Climate
+      </h2>
+      <span class="tag" id="weather-status-tag" style="background: var(--secondary); color: var(--primary-dark);">Location Required</span>
+    </div>
+    <p class="muted small" style="margin-top: 0.2rem; margin-bottom: 0.9rem;">
+      Environmental parameters (temperature, humidity, rainfall, solar radiation, soil moisture) are fetched automatically via Open-Meteo.
+    </p>
+
+    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+      <!-- Location Action Buttons & Search -->
+      <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;">
+        <button type="button" class="btn secondary" id="btn-use-location" style="display: flex; align-items: center; gap: 0.4rem;">
+          <span>🎯</span> Use My Current Location
+        </button>
+        <span class="muted small">or</span>
+        <div style="flex: 1; min-width: 220px; position: relative;">
+          <input type="text" id="location-search-input" placeholder="Search city, village, or district..." 
+                 style="width: 100%; padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem;" autocomplete="off">
+          <div id="location-suggestions" class="hidden" 
+               style="position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid var(--border); border-radius: 0 0 6px 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 50; max-height: 200px; overflow-y: auto;"></div>
+        </div>
+      </div>
+
+      <!-- Detected Location & Weather Summary Card -->
+      <div id="weather-summary-card" class="hidden" style="margin-top: 0.5rem; padding: 0.85rem; background: #f4faf5; border: 1px solid #cce5d3; border-radius: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+          <strong id="detected-location-name" style="color: var(--primary-dark); font-size: 0.95rem;">📍 Location</strong>
+          <span id="detected-coordinates" class="small muted" style="font-family: monospace;">—</span>
+        </div>
+        <div id="weather-pills-grid" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Submission & Multi-Step Progress -->
+  <form id="crop-form">
+    <!-- Progressive Disclosure: Advanced Manual Overrides Accordion -->
     <div class="accordion-card" style="margin-bottom: 1.25rem;">
       <button type="button" class="accordion-header" id="crop-toggle-advanced" aria-expanded="false">
-        <span>🔬 Advanced Agronomic &amp; Weather Parameters (11 Optional)</span>
+        <span>⚙️ View / Adjust Raw Model Inputs (Optional)</span>
         <span class="arrow-icon">▼</span>
       </button>
       <div class="accordion-content" id="crop-advanced-content">
         <p class="muted small" style="margin-top: 0; margin-bottom: 0.75rem;">
-          These parameters refine model suitability scoring. Standard regional defaults are applied automatically if left blank.
+          These inputs are populated automatically from your Soil Test PDF and Open-Meteo weather. You can fine-tune them if needed.
         </p>
+        
+        <!-- Primary 7 Inputs -->
+        <h4 style="margin: 0.5rem 0; font-size: 0.9rem; color: var(--primary);">Basic Parameters</h4>
+        <div class="field-grid">
+          <label class="field" for="crop-field-N">
+            <span>Nitrogen (N)</span>
+            <input type="number" step="any" id="crop-field-N" name="N" data-feature="N" min="0" max="140" placeholder="0 – 140 kg/ha">
+            <span class="field-error hidden" id="err-N"></span>
+          </label>
+          <label class="field" for="crop-field-P">
+            <span>Phosphorus (P)</span>
+            <input type="number" step="any" id="crop-field-P" name="P" data-feature="P" min="5" max="145" placeholder="5 – 145 kg/ha">
+            <span class="field-error hidden" id="err-P"></span>
+          </label>
+          <label class="field" for="crop-field-K">
+            <span>Potassium (K)</span>
+            <input type="number" step="any" id="crop-field-K" name="K" data-feature="K" min="5" max="205" placeholder="5 – 205 kg/ha">
+            <span class="field-error hidden" id="err-K"></span>
+          </label>
+          <label class="field" for="crop-field-ph">
+            <span>Soil pH</span>
+            <input type="number" step="any" id="crop-field-ph" name="ph" data-feature="ph" min="3.5" max="10.0" placeholder="3.5 – 10.0">
+            <span class="field-error hidden" id="err-ph"></span>
+          </label>
+          <label class="field" for="crop-field-temperature">
+            <span>Air Temp (°C)</span>
+            <input type="number" step="any" id="crop-field-temperature" name="temperature" data-feature="temperature" min="8" max="44" placeholder="8 – 44 °C">
+            <span class="field-error hidden" id="err-temperature"></span>
+          </label>
+          <label class="field" for="crop-field-humidity">
+            <span>Humidity (%)</span>
+            <input type="number" step="any" id="crop-field-humidity" name="humidity" data-feature="humidity" min="14" max="100" placeholder="14 – 100 %">
+            <span class="field-error hidden" id="err-humidity"></span>
+          </label>
+          <label class="field" for="crop-field-rainfall">
+            <span>Rainfall (mm)</span>
+            <input type="number" step="any" id="crop-field-rainfall" name="rainfall" data-feature="rainfall" min="20" max="300" placeholder="20 – 300 mm">
+            <span class="field-error hidden" id="err-rainfall"></span>
+          </label>
+        </div>
+
+        <!-- Derived NPK metrics -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.75rem;">
+          <label class="field field-calculated" for="crop-field-total_npk">
+            <span>Total NPK <span class="calculated-badge">✓ Auto (N+P+K)</span></span>
+            <input type="number" step="any" id="crop-field-total_npk" name="total_npk" data-feature="total_npk" readonly placeholder="17 – 385 kg/ha">
+          </label>
+          <label class="field field-calculated" for="crop-field-npk_balance_index">
+            <span>NPK Balance <span class="calculated-badge">✓ Auto ((N+P+K)/3)</span></span>
+            <input type="number" step="any" id="crop-field-npk_balance_index" name="npk_balance_index" data-feature="npk_balance_index" readonly placeholder="5 – 130">
+          </label>
+        </div>
+
+        <!-- Additional Agronomic & Environmental features -->
+        <h4 style="margin: 0.75rem 0 0.4rem; font-size: 0.9rem; color: var(--primary);">Environmental &amp; Soil Chemistry Features</h4>
         <div class="field-grid">
           <label class="field" for="crop-field-soil_moisture_pct">
             <span>Soil Moisture (%)</span>
-            <input type="number" step="any" id="crop-field-soil_moisture_pct" name="soil_moisture_pct" data-feature="soil_moisture_pct"
-                   min="5" max="40" placeholder="5 – 40 %">
-            <small>Volumetric soil moisture</small>
-            <span class="field-error hidden" id="err-soil_moisture_pct"></span>
+            <input type="number" step="any" id="crop-field-soil_moisture_pct" name="soil_moisture_pct" data-feature="soil_moisture_pct" min="5" max="40" placeholder="5 – 40 %">
           </label>
           <label class="field" for="crop-field-organic_carbon_g_kg">
             <span>Organic Carbon (g/kg)</span>
-            <input type="number" step="any" id="crop-field-organic_carbon_g_kg" name="organic_carbon_g_kg" data-feature="organic_carbon_g_kg"
-                   min="3" max="19" placeholder="3 – 19 g/kg">
-            <small>Soil organic carbon</small>
-            <span class="field-error hidden" id="err-organic_carbon_g_kg"></span>
+            <input type="number" step="any" id="crop-field-organic_carbon_g_kg" name="organic_carbon_g_kg" data-feature="organic_carbon_g_kg" min="3" max="19" placeholder="3 – 19 g/kg">
           </label>
           <label class="field" for="crop-field-electrical_conductivity_dS_m">
-            <span>Electrical Conductivity</span>
-            <input type="number" step="any" id="crop-field-electrical_conductivity_dS_m" name="electrical_conductivity_dS_m" data-feature="electrical_conductivity_dS_m"
-                   min="0.05" max="1.1" placeholder="0.05 – 1.10 dS/m">
-            <small>Soil salinity proxy</small>
-            <span class="field-error hidden" id="err-electrical_conductivity_dS_m"></span>
+            <span>EC (dS/m)</span>
+            <input type="number" step="any" id="crop-field-electrical_conductivity_dS_m" name="electrical_conductivity_dS_m" data-feature="electrical_conductivity_dS_m" min="0.05" max="1.1" placeholder="0.05 – 1.10">
           </label>
           <label class="field" for="crop-field-soil_temperature_c">
             <span>Soil Temp (°C)</span>
-            <input type="number" step="any" id="crop-field-soil_temperature_c" name="soil_temperature_c" data-feature="soil_temperature_c"
-                   min="7" max="44" placeholder="7 – 44 °C">
-            <small>Soil temperature</small>
-            <span class="field-error hidden" id="err-soil_temperature_c"></span>
+            <input type="number" step="any" id="crop-field-soil_temperature_c" name="soil_temperature_c" data-feature="soil_temperature_c" min="7" max="44" placeholder="7 – 44 °C">
           </label>
           <label class="field" for="crop-field-temperature_min_c">
-            <span>Minimum Temp (°C)</span>
-            <input type="number" step="any" id="crop-field-temperature_min_c" name="temperature_min_c" data-feature="temperature_min_c"
-                   min="2" max="40" placeholder="2 – 40 °C">
-            <small>Daily minimum temperature</small>
-            <span class="field-error hidden" id="err-temperature_min_c"></span>
+            <span>Min Temp (°C)</span>
+            <input type="number" step="any" id="crop-field-temperature_min_c" name="temperature_min_c" data-feature="temperature_min_c" min="2" max="40" placeholder="2 – 40 °C">
           </label>
           <label class="field" for="crop-field-temperature_max_c">
-            <span>Maximum Temp (°C)</span>
-            <input type="number" step="any" id="crop-field-temperature_max_c" name="temperature_max_c" data-feature="temperature_max_c"
-                   min="12" max="50" placeholder="12 – 50 °C">
-            <small>Daily maximum temperature</small>
-            <span class="field-error hidden" id="err-temperature_max_c"></span>
+            <span>Max Temp (°C)</span>
+            <input type="number" step="any" id="crop-field-temperature_max_c" name="temperature_max_c" data-feature="temperature_max_c" min="12" max="50" placeholder="12 – 50 °C">
           </label>
           <label class="field" for="crop-field-wind_speed_m_s">
             <span>Wind Speed (m/s)</span>
-            <input type="number" step="any" id="crop-field-wind_speed_m_s" name="wind_speed_m_s" data-feature="wind_speed_m_s"
-                   min="0.3" max="6" placeholder="0.3 – 6.0 m/s">
-            <small>Average wind speed</small>
-            <span class="field-error hidden" id="err-wind_speed_m_s"></span>
+            <input type="number" step="any" id="crop-field-wind_speed_m_s" name="wind_speed_m_s" data-feature="wind_speed_m_s" min="0.3" max="6" placeholder="0.3 – 6.0 m/s">
           </label>
           <label class="field" for="crop-field-solar_radiation_MJ_m2_day">
-            <span>Solar Radiation</span>
-            <input type="number" step="any" id="crop-field-solar_radiation_MJ_m2_day" name="solar_radiation_MJ_m2_day" data-feature="solar_radiation_MJ_m2_day"
-                   min="9" max="28" placeholder="9 – 28 MJ/m²">
-            <small>Solar radiation flux</small>
-            <span class="field-error hidden" id="err-solar_radiation_MJ_m2_day"></span>
+            <span>Solar Rad (MJ/m²)</span>
+            <input type="number" step="any" id="crop-field-solar_radiation_MJ_m2_day" name="solar_radiation_MJ_m2_day" data-feature="solar_radiation_MJ_m2_day" min="9" max="28" placeholder="9 – 28">
           </label>
           <label class="field" for="crop-field-vpd_kPa">
             <span>VPD (kPa)</span>
-            <input type="number" step="any" id="crop-field-vpd_kPa" name="vpd_kPa" data-feature="vpd_kPa"
-                   min="0.01" max="4.0" placeholder="0.01 – 4.0 kPa">
-            <small>Vapour pressure deficit</small>
-            <span class="field-error hidden" id="err-vpd_kPa"></span>
+            <input type="number" step="any" id="crop-field-vpd_kPa" name="vpd_kPa" data-feature="vpd_kPa" min="0.01" max="4.0" placeholder="0.01 – 4.0">
           </label>
           <label class="field" for="crop-field-reference_et0_mm_day">
-            <span>Reference ET₀</span>
-            <input type="number" step="any" id="crop-field-reference_et0_mm_day" name="reference_et0_mm_day" data-feature="reference_et0_mm_day"
-                   min="2.5" max="7.6" placeholder="2.5 – 7.6 mm/day">
-            <small>Reference evapotranspiration</small>
-            <span class="field-error hidden" id="err-reference_et0_mm_day"></span>
+            <span>Reference ET₀ (mm)</span>
+            <input type="number" step="any" id="crop-field-reference_et0_mm_day" name="reference_et0_mm_day" data-feature="reference_et0_mm_day" min="2.5" max="7.6" placeholder="2.5 – 7.6">
           </label>
           <label class="field" for="crop-field-soil_fertility_index">
-            <span>Soil Fertility Index</span>
-            <input type="number" step="any" id="crop-field-soil_fertility_index" name="soil_fertility_index" data-feature="soil_fertility_index"
-                   min="0.03" max="0.67" placeholder="0.03 – 0.67">
-            <small>Composite fertility score</small>
-            <span class="field-error hidden" id="err-soil_fertility_index"></span>
+            <span>Fertility Index</span>
+            <input type="number" step="any" id="crop-field-soil_fertility_index" name="soil_fertility_index" data-feature="soil_fertility_index" min="0.03" max="0.67" placeholder="0.03 – 0.67">
           </label>
         </div>
       </div>
     </div>
 
-    <div class="actions">
-      <button type="submit" class="btn primary" id="predict-btn">Predict Optimal Crop</button>
+    <!-- Actions -->
+    <div class="actions" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+      <button type="submit" class="btn primary" id="predict-btn" style="padding: 0.75rem 2rem; font-size: 1.05rem;">
+        🌱 Analyze Farm &amp; Recommend Crop
+      </button>
       <button type="button" class="btn ghost" id="sample-btn">Load Realistic Farm Sample</button>
     </div>
-    <div id="form-errors" class="alert hidden" aria-live="polite"></div>
+
+    <!-- Multi-Step Execution Timeline Card -->
+    <div id="crop-loading-card" class="loading-step-card hidden" style="margin-top: 1rem;">
+      <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem;">
+        <span class="status-dot loading"></span>
+        <strong style="color: var(--primary); font-size: 0.95rem;">Processing Farm Diagnostic &amp; Climate Model...</strong>
+      </div>
+      <div class="step-progress-list" id="crop-step-progress">
+        <div class="step-progress-item active" id="step-soil">
+          <span class="step-icon">1</span>
+          <span>Verifying soil nutrients &amp; chemical properties...</span>
+        </div>
+        <div class="step-progress-item pending" id="step-weather">
+          <span class="step-icon">2</span>
+          <span>Fetching Open-Meteo climate &amp; environmental parameters...</span>
+        </div>
+        <div class="step-progress-item pending" id="step-features">
+          <span class="step-icon">3</span>
+          <span>Calculating fertility indices &amp; scaling features...</span>
+        </div>
+        <div class="step-progress-item pending" id="step-model">
+          <span class="step-icon">4</span>
+          <span>Generating crop suitability recommendation...</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="form-errors" class="alert hidden" style="margin-top: 1rem;" aria-live="polite"></div>
   </form>
 </section>
 
+<!-- Results Panel -->
 <section class="panel results-panel hidden" id="results-panel" aria-live="polite">
   <div class="result-header">
     <p class="eyebrow">Optimal Recommended Crop</p>

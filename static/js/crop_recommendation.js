@@ -1,3 +1,5 @@
+// AgroVision Crop Recommendation Frontend Controller
+
 const form = document.getElementById("crop-form");
 const resultsPanel = document.getElementById("results-panel");
 const formErrors = document.getElementById("form-errors");
@@ -5,40 +7,394 @@ const sampleBtn = document.getElementById("sample-btn");
 const queryBuilderBtn = document.getElementById("query-builder-btn");
 const toggleAdvancedBtn = document.getElementById("crop-toggle-advanced");
 
+// Soil Upload Elements
+const soilUploadZone = document.getElementById("soil-upload-zone");
+const soilPdfInput = document.getElementById("soil-pdf-input");
+const soilUploadPlaceholder = document.getElementById("soil-upload-placeholder");
+const soilFileSelected = document.getElementById("soil-file-selected");
+const soilFilename = document.getElementById("soil-filename");
+const soilFilesize = document.getElementById("soil-filesize");
+const soilRemoveBtn = document.getElementById("soil-remove-btn");
+const soilExtractingIndicator = document.getElementById("soil-extracting-indicator");
+const extractedSoilPanel = document.getElementById("extracted-soil-panel");
+const soilChipsGrid = document.getElementById("soil-chips-grid");
+const soilStatusTag = document.getElementById("soil-status-tag");
+const soilWarningsBox = document.getElementById("soil-warnings-box");
+const extractionMethodBadge = document.getElementById("extraction-method-badge");
+
+// Location & Weather Elements
+const btnUseLocation = document.getElementById("btn-use-location");
+const locationSearchInput = document.getElementById("location-search-input");
+const locationSuggestions = document.getElementById("location-suggestions");
+const weatherSummaryCard = document.getElementById("weather-summary-card");
+const detectedLocationName = document.getElementById("detected-location-name");
+const detectedCoordinates = document.getElementById("detected-coordinates");
+const weatherPillsGrid = document.getElementById("weather-pills-grid");
+const weatherStatusTag = document.getElementById("weather-status-tag");
+
+// Progress elements
+const cropLoadingCard = document.getElementById("crop-loading-card");
+
+// State
+let selectedPdfFile = null;
+let currentCoordinates = null;
+let extractedSoilData = null;
+let currentWeatherFeatures = null;
 let latestPrediction = null;
+let searchDebounceTimer = null;
 
-const FEATURE_RANGES = {
-  N: { min: 0, max: 140, label: "Nitrogen", unit: "kg/ha" },
-  P: { min: 5, max: 145, label: "Phosphorus", unit: "kg/ha" },
-  K: { min: 5, max: 205, label: "Potassium", unit: "kg/ha" },
-  ph: { min: 3.5, max: 10.0, label: "Soil pH", unit: "" },
-  temperature: { min: 8, max: 44, label: "Temperature", unit: "°C" },
-  humidity: { min: 14, max: 100, label: "Humidity", unit: "%" },
-  rainfall: { min: 20, max: 300, label: "Rainfall", unit: "mm" },
-  soil_moisture_pct: { min: 5, max: 40, label: "Soil Moisture", unit: "%" },
-  organic_carbon_g_kg: { min: 3, max: 19, label: "Organic Carbon", unit: "g/kg" },
-  electrical_conductivity_dS_m: { min: 0.05, max: 1.1, label: "Electrical Conductivity", unit: "dS/m" },
-  soil_temperature_c: { min: 7, max: 44, label: "Soil Temp", unit: "°C" },
-  temperature_min_c: { min: 2, max: 40, label: "Min Temp", unit: "°C" },
-  temperature_max_c: { min: 12, max: 50, label: "Max Temp", unit: "°C" },
-  wind_speed_m_s: { min: 0.3, max: 6.0, label: "Wind Speed", unit: "m/s" },
-  solar_radiation_MJ_m2_day: { min: 9, max: 28, label: "Solar Radiation", unit: "MJ/m²" },
-  vpd_kPa: { min: 0.01, max: 4.0, label: "VPD", unit: "kPa" },
-  reference_et0_mm_day: { min: 2.5, max: 7.6, label: "Reference ET0", unit: "mm/day" },
-  total_npk: { min: 17, max: 385, label: "Total NPK", unit: "kg/ha" },
-  npk_balance_index: { min: 5, max: 130, label: "NPK Balance Index", unit: "" },
-  soil_fertility_index: { min: 0.03, max: 0.67, label: "Soil Fertility Index", unit: "" }
-};
+// ── Soil PDF Upload & Extraction ─────────────────────────────────────────────
 
-function showErrors(messages) {
-  formErrors.textContent = messages.join("; ");
-  formErrors.classList.remove("hidden");
+if (soilUploadZone && soilPdfInput) {
+  soilUploadZone.addEventListener("click", (e) => {
+    if (e.target !== soilRemoveBtn) {
+      soilPdfInput.click();
+    }
+  });
+
+  soilUploadZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    soilUploadZone.style.borderColor = "var(--primary)";
+    soilUploadZone.style.background = "var(--primary-light)";
+  });
+
+  soilUploadZone.addEventListener("dragleave", () => {
+    soilUploadZone.style.borderColor = "var(--border)";
+    soilUploadZone.style.background = "#fafdfa";
+  });
+
+  soilUploadZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    soilUploadZone.style.borderColor = "var(--border)";
+    soilUploadZone.style.background = "#fafdfa";
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handlePdfSelection(e.dataTransfer.files[0]);
+    }
+  });
+
+  soilPdfInput.addEventListener("change", (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      handlePdfSelection(e.target.files[0]);
+    }
+  });
 }
 
-function hideErrors() {
-  formErrors.classList.add("hidden");
-  formErrors.textContent = "";
+if (soilRemoveBtn) {
+  soilRemoveBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    resetSoilUpload();
+  });
 }
+
+function handlePdfSelection(file) {
+  if (!file.name.toLowerCase().endsWith(".pdf")) {
+    showErrors(["Please select a valid PDF file (.pdf)."]);
+    return;
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    showErrors(["PDF file size must be less than 15MB."]);
+    return;
+  }
+
+  selectedPdfFile = file;
+  hideErrors();
+
+  soilUploadPlaceholder.classList.add("hidden");
+  soilFileSelected.classList.remove("hidden");
+  soilFilename.textContent = file.name;
+  soilFilesize.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+
+  extractSoilFromPdf(file);
+}
+
+function resetSoilUpload() {
+  selectedPdfFile = null;
+  extractedSoilData = null;
+  soilPdfInput.value = "";
+  soilUploadPlaceholder.classList.remove("hidden");
+  soilFileSelected.classList.add("hidden");
+  extractedSoilPanel.classList.add("hidden");
+  soilChipsGrid.innerHTML = "";
+  soilStatusTag.textContent = "PDF Required";
+  soilStatusTag.style.background = "var(--secondary)";
+  soilStatusTag.style.color = "var(--primary-dark)";
+}
+
+async function extractSoilFromPdf(file) {
+  soilExtractingIndicator.classList.remove("hidden");
+  soilStatusTag.textContent = "Extracting...";
+  soilStatusTag.style.background = "var(--accent)";
+  soilStatusTag.style.color = "#fff";
+
+  const formData = new FormData();
+  formData.append("soil_report", file);
+
+  try {
+    const res = await fetch("/api/soil-report/extract", {
+      method: "POST",
+      body: formData,
+    });
+    const result = await res.json();
+
+    if (!res.ok || !result.success) {
+      const errs = result.errors || ["Could not read soil parameters from this PDF."];
+      showErrors(errs);
+      soilStatusTag.textContent = "Extraction Issue";
+      soilStatusTag.style.background = "var(--danger)";
+      soilStatusTag.style.color = "#fff";
+      return;
+    }
+
+    extractedSoilData = result.extracted_soil_data || {};
+    renderSoilChips(result);
+    populateFormSoilInputs(extractedSoilData);
+
+    if (result.is_valid) {
+      soilStatusTag.textContent = "✓ Soil Ready";
+      soilStatusTag.style.background = "var(--success)";
+      soilStatusTag.style.color = "#fff";
+    } else {
+      soilStatusTag.textContent = "Partial Data";
+      soilStatusTag.style.background = "var(--accent)";
+      soilStatusTag.style.color = "#fff";
+    }
+  } catch (err) {
+    showErrors(["Network error during PDF extraction: " + err.message]);
+  } finally {
+    soilExtractingIndicator.classList.add("hidden");
+  }
+}
+
+function renderSoilChips(result) {
+  extractedSoilPanel.classList.remove("hidden");
+  soilChipsGrid.innerHTML = "";
+
+  if (extractionMethodBadge && result.extraction_method) {
+    const methodNames = {
+      text_pdf: "Digital PDF Text",
+      table_and_text_pdf: "Table & Text Parser",
+      ocr_scanned_pdf: "OCR Vision Extraction",
+    };
+    extractionMethodBadge.textContent = methodNames[result.extraction_method] || result.extraction_method;
+  }
+
+  const details = result.field_details || {};
+  const displayParams = [
+    { key: "N", label: "Nitrogen (N)", unit: "kg/ha" },
+    { key: "P", label: "Phosphorus (P)", unit: "kg/ha" },
+    { key: "K", label: "Potassium (K)", unit: "kg/ha" },
+    { key: "ph", label: "Soil pH", unit: "" },
+    { key: "organic_carbon_g_kg", label: "Organic Carbon", unit: "g/kg" },
+    { key: "electrical_conductivity_dS_m", label: "EC", unit: "dS/m" },
+    { key: "soil_moisture_pct", label: "Soil Moisture", unit: "%" },
+    { key: "soil_temperature_c", label: "Soil Temp", unit: "°C" },
+  ];
+
+  displayParams.forEach((param) => {
+    const item = details[param.key];
+    const chip = document.createElement("div");
+    chip.style.padding = "0.45rem 0.6rem";
+    chip.style.borderRadius = "6px";
+    chip.style.border = "1px solid var(--border)";
+    chip.style.background = "#fff";
+    chip.style.fontSize = "0.82rem";
+
+    if (item && item.status === "extracted" && item.normalized_value !== null) {
+      chip.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="color: var(--muted); font-size: 0.75rem;">${param.label}</span>
+          <span style="color: var(--success); font-weight: bold; font-size: 0.7rem;">✓</span>
+        </div>
+        <strong style="color: var(--primary-dark); font-size: 0.95rem;">${item.normalized_value} <span style="font-size: 0.75rem; font-weight: normal;">${param.unit}</span></strong>
+        ${item.note && item.note.includes("Converted") ? `<div style="font-size: 0.68rem; color: var(--muted); margin-top: 0.1rem;">${item.note}</div>` : ""}
+      `;
+    } else {
+      chip.style.background = "#fffdf7";
+      chip.style.borderColor = "#f0dfad";
+      chip.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="color: var(--muted); font-size: 0.75rem;">${param.label}</span>
+          <span style="color: var(--accent); font-size: 0.7rem;">⚠️</span>
+        </div>
+        <span style="color: var(--muted); font-style: italic; font-size: 0.8rem;">Auto-baseline</span>
+      `;
+    }
+    soilChipsGrid.appendChild(chip);
+  });
+
+  if (result.warnings && result.warnings.length > 0) {
+    soilWarningsBox.textContent = result.warnings.join(" ");
+    soilWarningsBox.classList.remove("hidden");
+  } else {
+    soilWarningsBox.classList.add("hidden");
+  }
+}
+
+function populateFormSoilInputs(soilData) {
+  Object.entries(soilData).forEach(([key, val]) => {
+    const input = form.querySelector(`[data-feature="${key}"]`);
+    if (input && val !== null && val !== undefined) {
+      input.value = val;
+    }
+  });
+  recalculateNPK();
+}
+
+// ── Location Selector & Open-Meteo Integration ───────────────────────────────
+
+if (btnUseLocation) {
+  btnUseLocation.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      showErrors(["Geolocation is not supported by your browser."]);
+      return;
+    }
+    btnUseLocation.disabled = true;
+    btnUseLocation.textContent = "📍 Detecting Location...";
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        btnUseLocation.disabled = false;
+        btnUseLocation.textContent = "🎯 Use My Current Location";
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        selectLocation(lat, lon, "Current Device Location");
+      },
+      (err) => {
+        btnUseLocation.disabled = false;
+        btnUseLocation.textContent = "🎯 Use My Current Location";
+        showErrors(["Location permission denied. Please search your city or village in the search box."]);
+      },
+      { timeout: 10000, enableHighAccuracy: false }
+    );
+  });
+}
+
+if (locationSearchInput) {
+  locationSearchInput.addEventListener("input", (e) => {
+    const query = e.target.value.trim();
+    clearTimeout(searchDebounceTimer);
+    if (query.length < 2) {
+      locationSuggestions.classList.add("hidden");
+      locationSuggestions.innerHTML = "";
+      return;
+    }
+    searchDebounceTimer = setTimeout(() => searchLocation(query), 300);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!locationSearchInput.contains(e.target) && !locationSuggestions.contains(e.target)) {
+      locationSuggestions.classList.add("hidden");
+    }
+  });
+}
+
+async function searchLocation(query) {
+  try {
+    const res = await fetch(`/api/location/search?q=${encodeURIComponent(query)}`);
+    const data = await res.json();
+    const list = data.locations || [];
+
+    locationSuggestions.innerHTML = "";
+    if (list.length === 0) {
+      locationSuggestions.innerHTML = `<div style="padding: 0.5rem 0.75rem; color: var(--muted); font-size: 0.85rem;">No locations found</div>`;
+      locationSuggestions.classList.remove("hidden");
+      return;
+    }
+
+    list.forEach((loc) => {
+      const item = document.createElement("div");
+      item.style.padding = "0.5rem 0.75rem";
+      item.style.cursor = "pointer";
+      item.style.fontSize = "0.88rem";
+      item.style.borderBottom = "1px solid #f0f0f0";
+      item.innerHTML = `<strong>${loc.name}</strong> <span style="color: var(--muted); font-size: 0.78rem;">${loc.admin1 || ""}, ${loc.country || ""}</span>`;
+      item.addEventListener("click", () => {
+        locationSearchInput.value = loc.display_name;
+        locationSuggestions.classList.add("hidden");
+        selectLocation(loc.latitude, loc.longitude, loc.display_name);
+      });
+      locationSuggestions.appendChild(item);
+    });
+    locationSuggestions.classList.remove("hidden");
+  } catch (err) {
+    console.error("Location search error:", err);
+  }
+}
+
+async function selectLocation(lat, lon, displayName) {
+  currentCoordinates = { latitude: lat, longitude: lon, name: displayName };
+  detectedLocationName.textContent = `📍 ${displayName}`;
+  detectedCoordinates.textContent = `${lat.toFixed(4)}°N, ${lon.toFixed(4)}°E`;
+  weatherStatusTag.textContent = "Fetching Weather...";
+  weatherStatusTag.style.background = "var(--accent)";
+  weatherStatusTag.style.color = "#fff";
+
+  try {
+    const res = await fetch("/api/weather/fetch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ latitude: lat, longitude: lon }),
+    });
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      showErrors([data.errors ? data.errors.join(", ") : "Could not fetch weather data"]);
+      weatherStatusTag.textContent = "Weather Error";
+      weatherStatusTag.style.background = "var(--danger)";
+      weatherStatusTag.style.color = "#fff";
+      return;
+    }
+
+    currentWeatherFeatures = data.weather_features;
+    renderWeatherSummary(data.weather_features);
+    populateFormWeatherInputs(data.weather_features);
+
+    weatherStatusTag.textContent = "✓ Climate Loaded";
+    weatherStatusTag.style.background = "var(--success)";
+    weatherStatusTag.style.color = "#fff";
+  } catch (err) {
+    showErrors(["Failed to connect to weather service: " + err.message]);
+  }
+}
+
+function renderWeatherSummary(wf) {
+  weatherSummaryCard.classList.remove("hidden");
+  weatherPillsGrid.innerHTML = "";
+
+  const pills = [
+    { label: "Temp", val: `${wf.temperature} °C`, icon: "🌡️" },
+    { label: "Humidity", val: `${wf.humidity} %`, icon: "💧" },
+    { label: "Est. Rain", val: `${wf.rainfall} mm`, icon: "🌧️" },
+    { label: "Solar Rad", val: `${wf.solar_radiation_MJ_m2_day} MJ/m²`, icon: "☀️" },
+    { label: "Wind", val: `${wf.wind_speed_m_s} m/s`, icon: "💨" },
+    { label: "Soil Temp", val: `${wf.soil_temperature_c} °C`, icon: "🌱" },
+    { label: "Soil Moist", val: `${wf.soil_moisture_pct} %`, icon: "💦" },
+    { label: "ET₀", val: `${wf.reference_et0_mm_day} mm/d`, icon: "📊" },
+  ];
+
+  pills.forEach((p) => {
+    const pill = document.createElement("span");
+    pill.style.padding = "0.25rem 0.5rem";
+    pill.style.background = "#fff";
+    pill.style.border = "1px solid #d8ebd9";
+    pill.style.borderRadius = "4px";
+    pill.style.fontSize = "0.78rem";
+    pill.style.color = "var(--text)";
+    pill.innerHTML = `<span style="margin-right: 0.2rem;">${p.icon}</span> <strong>${p.label}:</strong> ${p.val}`;
+    weatherPillsGrid.appendChild(pill);
+  });
+}
+
+function populateFormWeatherInputs(weatherFeatures) {
+  Object.entries(weatherFeatures).forEach(([key, val]) => {
+    const input = form.querySelector(`[data-feature="${key}"]`);
+    if (input && val !== null && val !== undefined) {
+      input.value = val;
+    }
+  });
+}
+
+// ── Derived NPK & Validation ─────────────────────────────────────────────────
 
 function recalculateNPK() {
   const nInput = form.querySelector('[data-feature="N"]');
@@ -46,6 +402,7 @@ function recalculateNPK() {
   const kInput = form.querySelector('[data-feature="K"]');
   const totalInput = form.querySelector('[data-feature="total_npk"]');
   const balanceInput = form.querySelector('[data-feature="npk_balance_index"]');
+  const fertilityInput = form.querySelector('[data-feature="soil_fertility_index"]');
 
   if (!nInput || !pInput || !kInput) return;
 
@@ -56,95 +413,119 @@ function recalculateNPK() {
   if (!isNaN(n) && !isNaN(p) && !isNaN(k)) {
     const total = Math.round((n + p + k) * 100) / 100;
     const balance = Math.round(((n + p + k) / 3) * 100) / 100;
-    if (totalInput) {
-      totalInput.value = total;
-      validateField(totalInput);
-    }
-    if (balanceInput) {
-      balanceInput.value = balance;
-      validateField(balanceInput);
-    }
+    const fertility = Math.round((0.45 * (n / 140) + 0.25 * (p / 145) + 0.30 * (k / 205)) * 1000) / 1000;
+
+    if (totalInput) totalInput.value = total;
+    if (balanceInput) balanceInput.value = balance;
+    if (fertilityInput) fertilityInput.value = fertility;
   }
 }
 
-function validateField(input) {
-  const feature = input.dataset.feature || input.name;
-  const rule = FEATURE_RANGES[feature];
-  const errSpan = document.getElementById(`err-${feature}`);
-  const parentField = input.closest(".field") || input.parentElement;
-  const valStr = input.value.trim();
+function showErrors(messages) {
+  formErrors.textContent = messages.join("; ");
+  formErrors.classList.remove("hidden");
+  formErrors.scrollIntoView({ behavior: "smooth", block: "center" });
+}
 
-  if (valStr === "") {
-    if (input.required) {
-      if (errSpan) {
-        errSpan.textContent = `❌ ${rule ? rule.label : feature} is required`;
-        errSpan.classList.remove("hidden");
+function hideErrors() {
+  formErrors.classList.add("hidden");
+  formErrors.textContent = "";
+}
+
+// ── Form Submission Pipeline ─────────────────────────────────────────────────
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  hideErrors();
+
+  const button = document.getElementById("predict-btn");
+  button.disabled = true;
+  button.textContent = "Analyzing Farm...";
+
+  if (cropLoadingCard) cropLoadingCard.classList.remove("hidden");
+
+  // Step 1: Animate progress timeline
+  updateProgressStep("step-soil", "active");
+
+  try {
+    let response;
+
+    // If PDF file selected, use FormData to send file + coordinates to automated endpoint
+    if (selectedPdfFile && currentCoordinates) {
+      updateProgressStep("step-soil", "done");
+      updateProgressStep("step-weather", "active");
+
+      const fd = new FormData();
+      fd.append("soil_report", selectedPdfFile);
+      fd.append("latitude", currentCoordinates.latitude);
+      fd.append("longitude", currentCoordinates.longitude);
+
+      updateProgressStep("step-weather", "done");
+      updateProgressStep("step-features", "active");
+
+      response = await fetch("/api/crop-recommendation/recommend", {
+        method: "POST",
+        body: fd,
+      });
+    } else {
+      // Direct payload collected from form inputs or location
+      const payload = collectPayload();
+      if (currentCoordinates) {
+        payload.latitude = currentCoordinates.latitude;
+        payload.longitude = currentCoordinates.longitude;
       }
-      if (parentField) parentField.classList.add("has-error");
-      return false;
+
+      updateProgressStep("step-soil", "done");
+      updateProgressStep("step-weather", "done");
+      updateProgressStep("step-features", "active");
+
+      response = await fetch("/api/crop-recommendation/recommend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
     }
-    if (errSpan) {
-      errSpan.textContent = "";
-      errSpan.classList.add("hidden");
+
+    updateProgressStep("step-features", "done");
+    updateProgressStep("step-model", "active");
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      const errorList = result.errors || ["Prediction failed. Please check inputs."];
+      showErrors(errorList);
+      return;
     }
-    if (parentField) parentField.classList.remove("has-error");
-    return true;
+
+    updateProgressStep("step-model", "done");
+
+    const prediction = {
+      ...result.prediction,
+      input_features: result.model_features || result.input_features,
+      explanation: result.explanation,
+      model: result.model,
+      query_builder_payload: result.query_builder_payload,
+      suitability_score: result.prediction.suitability_score,
+      confidence: result.prediction.confidence,
+      recommended_crop: result.prediction.recommended_crop,
+      top_recommendations: result.prediction.top_recommendations,
+    };
+
+    renderResults(prediction);
+  } catch (error) {
+    showErrors(["Pipeline error: " + error.message]);
+  } finally {
+    button.disabled = false;
+    button.textContent = "🌱 Analyze Farm & Recommend Crop";
+    if (cropLoadingCard) cropLoadingCard.classList.add("hidden");
   }
+});
 
-  const val = parseFloat(valStr);
-  if (isNaN(val)) {
-    if (errSpan) {
-      errSpan.textContent = "❌ Must be a valid number";
-      errSpan.classList.remove("hidden");
-    }
-    if (parentField) parentField.classList.add("has-error");
-    return false;
-  }
-
-  if (rule && (val < rule.min || val > rule.max)) {
-    const unitStr = rule.unit ? ` ${rule.unit}` : "";
-    if (errSpan) {
-      errSpan.textContent = `❌ Must be between ${rule.min} and ${rule.max}${unitStr}`;
-      errSpan.classList.remove("hidden");
-    }
-    if (parentField) parentField.classList.add("has-error");
-    return false;
-  }
-
-  if (errSpan) {
-    errSpan.textContent = "";
-    errSpan.classList.add("hidden");
-  }
-  if (parentField) parentField.classList.remove("has-error");
-  return true;
-}
-
-function validateAllFields() {
-  let firstInvalid = null;
-  let hasErrors = false;
-
-  form.querySelectorAll("[data-feature]").forEach((input) => {
-    const valid = validateField(input);
-    if (!valid) {
-      hasErrors = true;
-      if (!firstInvalid) firstInvalid = input;
-    }
-  });
-
-  if (hasErrors && firstInvalid) {
-    // If the invalid input is inside the advanced accordion, open it
-    const accordion = firstInvalid.closest(".accordion-card");
-    if (accordion && !accordion.classList.contains("open")) {
-      accordion.classList.add("open");
-      const btn = accordion.querySelector(".accordion-header");
-      if (btn) btn.setAttribute("aria-expanded", "true");
-    }
-    firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
-    firstInvalid.focus();
-    showErrors(["Please correct the highlighted field values before submitting."]);
-    return false;
-  }
-  return true;
+function updateProgressStep(stepId, state) {
+  const stepEl = document.getElementById(stepId);
+  if (!stepEl) return;
+  stepEl.classList.remove("active", "pending", "done");
+  stepEl.classList.add(state);
 }
 
 function collectPayload() {
@@ -174,9 +555,9 @@ function renderResults(data) {
 
   const topList = document.getElementById("top-list");
   topList.innerHTML = "";
-  data.top_recommendations.forEach((item, index) => {
+  (data.top_recommendations || []).forEach((item, index) => {
     const li = document.createElement("li");
-    li.textContent = `${index + 1}. ${item.crop} — ${(item.confidence * 100).toFixed(1)}%`;
+    li.textContent = `${index + 1}. ${item.crop.charAt(0).toUpperCase() + item.crop.slice(1)} — ${(item.confidence * 100).toFixed(1)}%`;
     topList.appendChild(li);
   });
 
@@ -196,7 +577,8 @@ function renderResults(data) {
   resultsPanel.scrollIntoView({ behavior: "smooth" });
 }
 
-// Accordion Toggle
+// ── Accordion & Sample Data Handlers ─────────────────────────────────────────
+
 if (toggleAdvancedBtn) {
   toggleAdvancedBtn.addEventListener("click", () => {
     const card = toggleAdvancedBtn.closest(".accordion-card");
@@ -207,97 +589,22 @@ if (toggleAdvancedBtn) {
   });
 }
 
-// Live calculation and field validation listeners
+// Live calculation listeners
 ["N", "P", "K"].forEach((feature) => {
   const input = form.querySelector(`[data-feature="${feature}"]`);
   if (input) {
-    input.addEventListener("input", () => {
-      recalculateNPK();
-      validateField(input);
-    });
-  }
-});
-
-form.querySelectorAll("[data-feature]").forEach((input) => {
-  input.addEventListener("blur", () => validateField(input));
-  input.addEventListener("input", () => {
-    if (input.closest(".field")?.classList.contains("has-error")) {
-      validateField(input);
-    }
-  });
-});
-
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  hideErrors();
-
-  if (!validateAllFields()) {
-    return;
-  }
-
-  const payload = collectPayload();
-  const button = document.getElementById("predict-btn");
-  button.disabled = true;
-  button.textContent = "Predicting...";
-
-  try {
-    const response = await fetch("/api/crop-recommendation/predict", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const result = await response.json();
-    if (!response.ok || !result.success) {
-      const errorList = result.errors || ["Prediction failed"];
-      showErrors(errorList);
-
-      // Highlight specific fields returned by backend
-      errorList.forEach((msg) => {
-        const match = msg.match(/\(([\w_]+)\)/);
-        if (match && match[1]) {
-          const fieldInput = form.querySelector(`[data-feature="${match[1]}"]`);
-          if (fieldInput) {
-            const errSpan = document.getElementById(`err-${match[1]}`);
-            if (errSpan) {
-              errSpan.textContent = `❌ ${msg}`;
-              errSpan.classList.remove("hidden");
-            }
-            fieldInput.closest(".field")?.classList.add("has-error");
-          }
-        }
-      });
-      return;
-    }
-    const prediction = {
-      ...result.prediction,
-      input_features: result.input_features,
-      explanation: result.explanation,
-      model: result.model,
-      query_builder_payload: result.query_builder_payload,
-      suitability_score: result.prediction.suitability_score,
-      confidence: result.prediction.confidence,
-      recommended_crop: result.prediction.recommended_crop,
-      top_recommendations: result.prediction.top_recommendations,
-    };
-    renderResults(prediction);
-  } catch (error) {
-    showErrors([error.message]);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Predict Crop";
+    input.addEventListener("input", recalculateNPK);
   }
 });
 
 sampleBtn.addEventListener("click", () => {
   hideErrors();
-  form.querySelectorAll(".field").forEach((f) => f.classList.remove("has-error"));
-  form.querySelectorAll(".field-error").forEach((e) => e.classList.add("hidden"));
-
   Object.entries(window.AGRO_SAMPLE).forEach(([key, value]) => {
     const input = form.querySelector(`[data-feature="${key}"]`);
     if (input) input.value = value;
   });
   recalculateNPK();
+  selectLocation(18.5204, 73.8567, "Pune, Maharashtra, India");
 });
 
 queryBuilderBtn.addEventListener("click", () => {
