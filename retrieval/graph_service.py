@@ -18,13 +18,17 @@ _retriever: GraphRetriever | None = None
 
 
 def get_graph_importer() -> GraphImporter:
-    """Get or initialize singleton GraphImporter instance."""
+    """Get or initialize singleton GraphImporter instance.
+
+    Only initializes schema constraints/indexes. Population/incremental
+    updates are handled exclusively by the ingestion pipeline
+    (ingest_knowledge_base.py) to avoid redundant full rescans.
+    """
     global _importer
     if _importer is None:
         conn = Neo4jConnection()
         _importer = GraphImporter(connection=conn)
-        # Populate initial facts
-        _importer.import_graph()
+        _importer.init_schema()
     return _importer
 
 

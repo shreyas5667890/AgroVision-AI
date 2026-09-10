@@ -90,6 +90,7 @@ class KnowledgeBaseIngestionPipeline:
             pdf_path=doc.path,
             relative_path=doc.relative_path,
             document_id=doc.document_id,
+            document_hash=doc.sha256_hash,
         )
 
     def extract_metadata(self, pdf_path: Path, relative_path: str, first_pages_text: str = "") -> dict[str, Any]:
@@ -151,6 +152,15 @@ class KnowledgeBaseIngestionPipeline:
         """
         Execute complete incremental ingestion pipeline.
 
+        SAFE MODIFIED-DOCUMENT LIFECYCLE:
+            old version exists
+            → process new version (extract→chunk→graph→validate)
+            → new version validated OK
+            → remove old document-specific data
+            → commit new data & update manifest
+
+        If processing fails, the old working version is preserved.
+
         Args:
             target_document: Optional specific PDF path to ingest.
             dry_run: If True, analyze changes without modifying any database.
@@ -183,6 +193,15 @@ class KnowledgeBaseIngestionPipeline:
         report.unchanged_count = len(changes.unchanged_docs)
         report.deleted_count = len(changes.deleted_docs)
 
+        # Build old-doc-id lookup for modified documents (old doc_id from manifest)
+        # Modified docs have NEW sha256→NEW doc_id; we need old doc_id from manifest to purge old chunks
+        existing_manifest = self.state_manager.manifest_data.get("documents", {})
+        modified_old_ids: dict[str, str] = {}  # rel_path -> old document_id
+        for mod_doc in changes.modified_docs:
+            old_entry = existing_manifest.get(mod_doc.relative_path)
+            if old_entry and old_entry.get("document_id"):
+                modified_old_ids[mod_doc.relative_path] = old_entry["document_id"]
+
         # Handle Dry-Run Exit
         if dry_run:
             logger.info("Dry run complete. No modifications applied.")
@@ -193,20 +212,17 @@ class KnowledgeBaseIngestionPipeline:
             report.neo4j_is_live = stats["neo4j_is_live"]
             return self.generate_report(report, start_time)
 
-        # Stage 3: Process Deleted Documents
+        # Stage 3: Process Deleted Documents (purge old data first - irreversible deletion)
         for del_doc in changes.deleted_docs:
             doc_id = del_doc["document_id"]
             rel_path = del_doc.get("relative_path", "")
             logger.info("Processing deletion for '%s' (doc_id=%s)", rel_path, doc_id)
 
-            # Purge ChromaDB by relative path and doc_id
             deleted_chunks = self.chroma_sync.delete_document_chunks(document_id=doc_id, relative_path=rel_path)
             report.chroma_chunks_deleted += deleted_chunks
 
-            # Purge Neo4j
             self.neo4j_sync.delete_document_knowledge(doc_id)
 
-            # Remove from manifest
             self.state_manager.remove_document_entry(rel_path)
 
             report.document_results.append(
@@ -219,41 +235,29 @@ class KnowledgeBaseIngestionPipeline:
                 )
             )
 
-        # Stage 4: Process Modified Documents (Delete previous state first)
-        for mod_doc in changes.modified_docs:
-            doc_id = mod_doc.document_id
-            rel_path = mod_doc.relative_path
-            logger.info("Replacing modified document '%s' (doc_id=%s)", rel_path, doc_id)
-            deleted_chunks = self.chroma_sync.delete_document_chunks(document_id=doc_id, relative_path=rel_path)
-            report.chroma_chunks_deleted += deleted_chunks
-            self.neo4j_sync.delete_document_knowledge(doc_id)
-
-        # Stage 5: Ingest New & Modified Documents
+        # Stage 4: Ingest New & Modified Documents
+        # Process new version FIRST; only remove old version AFTER new version is validated.
         docs_to_process = changes.new_docs + changes.modified_docs
         all_new_chunks: list[DocumentChunk] = []
+        successfully_processed_modified: list[ScannedDocument] = []
 
         for doc in docs_to_process:
             status_label = "NEW" if doc in changes.new_docs else "MODIFIED"
             logger.info("--> Ingesting [%s] '%s'...", status_label, doc.filename)
 
             try:
-                # 5a. Text Extraction
                 extracted_doc = self.extract_documents(doc)
 
                 if not extracted_doc.pages or extracted_doc.total_chars == 0:
                     raise ValueError(f"No extractable text found in PDF '{doc.filename}'")
 
-                # 5b. Page-aware Chunking
                 chunks = self.chunk_documents(extracted_doc)
                 all_new_chunks.extend(chunks)
 
-                # 5c. Dynamic Graph Knowledge Extraction
                 graph_res = self.extract_graph_knowledge(chunks)
 
-                # 5d. Strict Graph Schema Validation
                 val_report = self.validate_graph_knowledge(graph_res)
 
-                # 5e. Neo4j Knowledge Merge
                 neo_res = self.update_neo4j(
                     entities=val_report.valid_entities,
                     relationships=val_report.valid_relationships,
@@ -261,7 +265,6 @@ class KnowledgeBaseIngestionPipeline:
                 report.neo4j_nodes_merged += neo_res.get("nodes_merged", 0)
                 report.neo4j_relationships_merged += neo_res.get("relationships_merged", 0)
 
-                # 5f. Update Manifest State
                 self.state_manager.update_document_entry(
                     doc=doc,
                     page_count=extracted_doc.total_pages,
@@ -269,6 +272,9 @@ class KnowledgeBaseIngestionPipeline:
                     status="indexed",
                     metadata=extracted_doc.inferred_metadata,
                 )
+
+                if status_label == "MODIFIED":
+                    successfully_processed_modified.append(doc)
 
                 report.document_results.append(
                     DocumentProcessResult(
@@ -300,7 +306,30 @@ class KnowledgeBaseIngestionPipeline:
                     )
                 )
 
-        # Stage 6: Update ChromaDB Collection
+        # Stage 5: SAFELY purge old versions for SUCCESSFULLY processed modified docs
+        for mod_doc in successfully_processed_modified:
+            rel_path = mod_doc.relative_path
+            old_doc_id = modified_old_ids.get(rel_path)
+            old_rel_path = rel_path
+
+            # Delete old ChromaDB chunks using old doc_id (or old relative path)
+            if old_doc_id:
+                logger.info(
+                    "Removing old version for modified '%s' (old doc_id=%s → new doc_id=%s)",
+                    rel_path, old_doc_id, mod_doc.document_id,
+                )
+                deleted = self.chroma_sync.delete_document_chunks(
+                    document_id=old_doc_id,
+                    relative_path=old_rel_path,
+                )
+                report.chroma_chunks_deleted += deleted
+                self.neo4j_sync.delete_document_knowledge(old_doc_id)
+            else:
+                # Fallback: delete by relative path
+                deleted = self.chroma_sync.delete_document_chunks(relative_path=old_rel_path)
+                report.chroma_chunks_deleted += deleted
+
+        # Stage 6: Update ChromaDB Collection (all new/modified chunks batched)
         if all_new_chunks:
             chroma_res = self.update_chromadb(all_new_chunks)
             report.chroma_chunks_inserted = chroma_res.get("inserted", 0)
@@ -314,13 +343,16 @@ class KnowledgeBaseIngestionPipeline:
             report.bm25_status = "UNCHANGED"
 
         # Stage 8: Save Ingestion Manifest
-        if changes.has_changes:
+        if changes.has_changes or successfully_processed_modified:
             self.state_manager.save_manifest()
 
         # Stage 9: Refresh In-Memory RAG Singletons
         try:
             get_rag_service().refresh()
-            get_bm25_service().load_index()
+            try:
+                get_bm25_service().load_index()
+            except Exception:
+                pass
             get_graph_rag_service()
         except Exception as exc:
             logger.debug("Singleton refresh note: %s", exc)

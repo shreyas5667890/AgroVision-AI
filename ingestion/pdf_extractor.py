@@ -56,6 +56,7 @@ class ExtractedDocument:
     total_chars: int
     inferred_metadata: dict[str, Any]
     extraction_method: str
+    document_hash: str = ""
     is_scanned: bool = False
 
 
@@ -160,6 +161,7 @@ class PDFExtractor:
         pdf_path: Path,
         relative_path: str,
         document_id: str,
+        document_hash: str = "",
     ) -> ExtractedDocument:
         """
         Extract text page by page from PDF.
@@ -168,6 +170,7 @@ class PDFExtractor:
             pdf_path: Path to PDF file.
             relative_path: Relative path within knowledge base.
             document_id: Deterministic SHA-256 document ID.
+            document_hash: SHA-256 content hash for provenance/chunk metadata.
 
         Returns:
             ExtractedDocument: Complete structured pages and metadata.
@@ -284,6 +287,7 @@ class PDFExtractor:
             total_chars=total_chars,
             inferred_metadata=inferred_meta,
             extraction_method=method_str,
+            document_hash=document_hash,
             is_scanned=is_scanned_doc,
         )
 

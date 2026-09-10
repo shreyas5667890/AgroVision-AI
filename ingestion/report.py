@@ -80,12 +80,12 @@ class IngestionReport:
             "",
             "CHANGE SUMMARY",
             "--------------",
-            f"  • New Documents:       {self.new_count}",
-            f"  • Modified Documents:  {self.modified_count}",
-            f"  • Unchanged Documents: {self.unchanged_count}",
-            f"  • Deleted Documents:   {self.deleted_count}",
-            f"  • Duplicate Documents: {self.duplicate_count}",
-            f"  • Failed Documents:    {self.failed_count}",
+            f"  - New Documents:       {self.new_count}",
+            f"  - Modified Documents:  {self.modified_count}",
+            f"  - Unchanged Documents: {self.unchanged_count}",
+            f"  - Deleted Documents:   {self.deleted_count}",
+            f"  - Duplicate Documents: {self.duplicate_count}",
+            f"  - Failed Documents:    {self.failed_count}",
             "",
         ])
 

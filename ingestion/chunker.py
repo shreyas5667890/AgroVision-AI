@@ -42,6 +42,10 @@ def chunk_extracted_document(
     Split extracted PDF pages into sliding-window text chunks.
     Preserves exact page number and builds full metadata for ChromaDB & RAG.
 
+    Metadata fields (per pipeline specification):
+        chunk_id, document_id, source_file, relative_path,
+        page_number, chunk_index, document_hash
+
     Args:
         extracted_doc: ExtractedDocument container.
         chunk_size: Target characters per chunk.
@@ -53,6 +57,7 @@ def chunk_extracted_document(
     chunks: list[DocumentChunk] = []
     chunk_index = 0
     doc_meta = extracted_doc.inferred_metadata
+    doc_hash = getattr(extracted_doc, "document_hash", "")
 
     for page in extracted_doc.pages:
         page_text = page.text
@@ -70,10 +75,14 @@ def chunk_extracted_document(
             if chunk_content:
                 cid = generate_chunk_id(extracted_doc.document_id, chunk_index)
                 chunk_meta = {
+                    "chunk_id": cid,
                     "document_id": extracted_doc.document_id,
                     "document_title": doc_meta.get("document_title", extracted_doc.filename),
                     "source": extracted_doc.filename,
+                    "source_file": extracted_doc.filename,
                     "path": extracted_doc.relative_path,
+                    "relative_path": extracted_doc.relative_path,
+                    "document_hash": doc_hash,
                     "crop": doc_meta.get("crop", "unknown"),
                     "crop_name": doc_meta.get("crop_name", "Unknown"),
                     "disease": doc_meta.get("disease", "unknown"),
@@ -81,7 +90,9 @@ def chunk_extracted_document(
                     "organization": doc_meta.get("organization", "Agricultural Extension"),
                     "year": str(doc_meta.get("year", "unknown")),
                     "page": int(page.page_number),
+                    "page_number": int(page.page_number),
                     "chunk": int(chunk_index),
+                    "chunk_index": int(chunk_index),
                 }
 
                 chunks.append(
