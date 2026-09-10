@@ -15,6 +15,8 @@ logger = logging.getLogger("AgroVision.Ingestion.ChromaSync")
 DEFAULT_VECTOR_DB = "vector_db"
 DEFAULT_COLLECTION = "agricultural_knowledge"
 DEFAULT_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+# NOTE: actual effective batch size is now device-aware via config.get_embedding_batch_size()
+# unless an explicit batch_size is passed to the constructor.
 DEFAULT_BATCH_SIZE = 100
 
 
@@ -26,15 +28,27 @@ class ChromaSynchronizer:
         vector_db_path: str | Path = DEFAULT_VECTOR_DB,
         collection_name: str = DEFAULT_COLLECTION,
         embedding_model_name: str = DEFAULT_EMBEDDING_MODEL,
-        batch_size: int = DEFAULT_BATCH_SIZE,
+        batch_size: int | None = None,
+        embedding_device: str | None = None,
     ) -> None:
+        from config import get_embedding_batch_size, DEFAULT_EMBEDDING_DEVICE
+
         self.vector_db_path = str(vector_db_path)
         self.collection_name = collection_name
         self.embedding_model_name = embedding_model_name
-        self.batch_size = batch_size
+        # Use explicit device if provided; otherwise fall back to centralized config
+        self._embedding_device = (
+            embedding_device.strip().lower() if embedding_device else None
+        ) or DEFAULT_EMBEDDING_DEVICE
+        # Use explicit batch size if provided; otherwise pick device-appropriate default
+        self.batch_size: int = int(batch_size) if batch_size is not None else int(
+            get_embedding_batch_size(self._embedding_device)
+        )
 
         self._client = None
         self._collection = None
+        # NOTE: self._embedding_model now references the SHARED singleton via
+        # embeddings.create_embedding.get_embedding_model() — no more duplicate load.
         self._embedding_model = None
 
     def _get_client(self):
@@ -52,11 +66,20 @@ class ChromaSynchronizer:
         return self._collection
 
     def _get_embedding_model(self):
+        """Return the shared singleton embedding model on the configured device."""
         if self._embedding_model is None:
-            from sentence_transformers import SentenceTransformer
+            from embeddings.create_embedding import get_embedding_model
 
-            logger.info("Loading embedding model '%s'...", self.embedding_model_name)
-            self._embedding_model = SentenceTransformer(self.embedding_model_name)
+            logger.info(
+                "Obtaining shared embedding model '%s' on device=%s (batch_size=%d)...",
+                self.embedding_model_name,
+                self._embedding_device,
+                self.batch_size,
+            )
+            self._embedding_model = get_embedding_model(
+                requested_device=self._embedding_device,
+                model_name=self.embedding_model_name,
+            )
         return self._embedding_model
 
     def get_collection_count(self) -> int:
@@ -126,9 +149,16 @@ class ChromaSynchronizer:
             logger.info("All %d candidate chunks are already up-to-date in ChromaDB", len(chunks_to_index))
             return {"inserted": 0, "skipped": skipped_count, "total": len(chunks_to_index)}
 
-        # 2. Embed and insert new chunks in batches
+        # 2. Embed and insert new chunks in batches (use shared singleton with explicit device)
+        from embeddings.create_embedding import encode_texts
+
         model = self._get_embedding_model()
-        logger.info("Embedding and inserting %d new chunks into ChromaDB...", len(new_chunks))
+        logger.info(
+            "Embedding and inserting %d new chunks into ChromaDB (device=%s, bs=%d)...",
+            len(new_chunks),
+            self._embedding_device,
+            self.batch_size,
+        )
 
         for i in range(0, len(new_chunks), self.batch_size):
             batch = new_chunks[i : i + self.batch_size]
@@ -136,7 +166,13 @@ class ChromaSynchronizer:
             batch_texts = [c.text for c in batch]
             batch_metadatas = [c.metadata for c in batch]
 
-            embeddings = model.encode(batch_texts, show_progress_bar=False).tolist()
+            embeddings = encode_texts(
+                batch_texts,
+                requested_device=self._embedding_device,
+                batch_size=self.batch_size,
+                show_progress_bar=False,
+                normalize_embeddings=False,
+            ).tolist()
 
             collection.add(
                 ids=batch_ids,

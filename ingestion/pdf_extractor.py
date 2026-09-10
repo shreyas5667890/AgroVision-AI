@@ -21,14 +21,38 @@ _easyocr_reader = None
 
 
 def get_ocr_reader():
-    """Lazy initialization of EasyOCR reader to avoid slow startup when not needed."""
+    """Lazy initialization of EasyOCR reader to avoid slow startup when not needed.
+
+    Uses the centralized config GPU flag:
+      - GPU if OCR_ENABLE_GPU is True (CUDA available + not disabled via env)
+      - Falls back to CPU if GPU init fails for any reason.
+    """
     global _easyocr_reader
     if _easyocr_reader is None:
         try:
             import easyocr
-            _easyocr_reader = easyocr.Reader(["en"], gpu=False)
+
+            from config import OCR_ENABLE_GPU, is_cuda_available
+
+            want_gpu = bool(OCR_ENABLE_GPU and is_cuda_available())
+            try:
+                reader = easyocr.Reader(["en"], gpu=want_gpu)
+                if want_gpu:
+                    logger.info("EasyOCR initialized with GPU acceleration.")
+                else:
+                    logger.info("EasyOCR initialized on CPU (GPU disabled or unavailable).")
+                _easyocr_reader = reader
+            except Exception as gpu_exc:
+                if want_gpu:
+                    logger.warning(
+                        "EasyOCR GPU init failed (%s); retrying on CPU.", gpu_exc
+                    )
+                    # Explicit fallback — retry with gpu=False
+                    _easyocr_reader = easyocr.Reader(["en"], gpu=False)
+                else:
+                    raise
         except Exception as exc:
-            logger.debug("EasyOCR initialization note: %s", exc)
+            logger.debug("EasyOCR unavailable: %s", exc)
             _easyocr_reader = False
     return _easyocr_reader if _easyocr_reader is not False else None
 

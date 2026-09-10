@@ -7,10 +7,8 @@ from typing import Any
 
 try:
     import chromadb
-    from sentence_transformers import SentenceTransformer
 except ImportError:  # pragma: no cover - optional at runtime
     chromadb = None
-    SentenceTransformer = None
 
 
 VECTOR_DB = "vector_db"
@@ -37,27 +35,42 @@ def normalize_crop_name(crop: str | None) -> str | None:
 
 
 class RAGService:
-    """Retrieve agricultural knowledge chunks for a generated query."""
+    """Retrieve agricultural knowledge chunks for a generated query.
+
+    GPU-aware: the embedding model is the shared singleton from
+    embeddings.create_embedding so both ingestion and retrieval reuse the
+    same in-memory (VRAM) copy. Device selection comes from centralized config.
+    """
 
     def __init__(self) -> None:
         self.client = None
         self.collection = None
         self.embedding_model = None
+        self._embedding_device: str | None = None
         self.available = False
         self._initialize()
 
     def _initialize(self) -> None:
-        if chromadb is None or SentenceTransformer is None:
+        if chromadb is None:
             return
         if not os.path.isdir(VECTOR_DB):
             return
         try:
+            from config import DEFAULT_EMBEDDING_DEVICE
+
             self.client = chromadb.PersistentClient(path=VECTOR_DB)
             self.collection = self.client.get_or_create_collection(name=COLLECTION_NAME)
             if self.collection.count() == 0:
                 self.available = False
                 return
-            self.embedding_model = SentenceTransformer(EMBEDDING_MODEL)
+            # Use the shared singleton embedding model — no duplicate load.
+            from embeddings.create_embedding import get_embedding_model
+
+            self._embedding_device = DEFAULT_EMBEDDING_DEVICE
+            self.embedding_model = get_embedding_model(
+                requested_device=self._embedding_device,
+                model_name=EMBEDDING_MODEL,
+            )
             self.available = True
         except Exception:
             self.available = False
@@ -82,7 +95,18 @@ class RAGService:
                 "chunks": [],
             }
 
-        embedding = self.embedding_model.encode([query])[0].tolist()
+        from embeddings.create_embedding import encode_texts
+
+        # Single query — encode with explicit device on the shared singleton.
+        # normalize_embeddings=False keeps output numerically identical to
+        # previous encode() call semantics (no change to retrieval results).
+        embedding = encode_texts(
+            [query],
+            requested_device=self._embedding_device,
+            batch_size=1,
+            show_progress_bar=False,
+            normalize_embeddings=False,
+        )[0].tolist()
         canonical_crop = normalize_crop_name(crop)
         where_filter = {"crop": canonical_crop} if canonical_crop else None
 

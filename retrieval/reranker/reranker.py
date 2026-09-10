@@ -12,16 +12,35 @@ import time
 from typing import Any
 
 from config import (
+    DEFAULT_RERANKER_DEVICE,
     RERANKER_BATCH_SIZE,
     RERANKER_CANDIDATE_K,
-    RERANKER_DEVICE,
     RERANKER_FINAL_K,
     RERANKER_MODEL,
+    is_cuda_available,
 )
 from retrieval.reranker.formatter import format_candidate_text, validate_candidate
 from retrieval.reranker.models import RerankedCandidate, RerankedRetrievalResponse
 
 logger = logging.getLogger("AgroVision.Retrieval.Reranker")
+
+
+def _resolve_reranker_device(explicit: str | None) -> str:
+    """Resolve the reranker device with safe fallbacks. Never raises."""
+    # 1. Explicit caller override wins
+    if explicit:
+        dev = explicit.strip().lower()
+        if dev.startswith("cuda"):
+            if is_cuda_available():
+                return dev
+            return "cpu"
+        if dev in ("cpu", "mps", "xpu", "auto"):
+            return dev if dev != "auto" else "cpu"
+    # 2. Use centralized DEFAULT_RERANKER_DEVICE from config
+    dev = (DEFAULT_RERANKER_DEVICE or "cpu").strip().lower()
+    if dev.startswith("cuda") and not is_cuda_available():
+        return "cpu"
+    return dev
 
 
 class CrossEncoderReranker:
@@ -35,7 +54,8 @@ class CrossEncoderReranker:
         device: str | None = None,
     ) -> None:
         self.model_name = model_name or RERANKER_MODEL
-        self.device = device or RERANKER_DEVICE
+        # Resolve device at init time with safe fallback
+        self.device: str = _resolve_reranker_device(device)
         self._model = None
         self._model_load_error: str | None = None
 
@@ -46,21 +66,48 @@ class CrossEncoderReranker:
             try:
                 from sentence_transformers import CrossEncoder
 
-                kwargs: dict[str, Any] = {}
-                if self.device:
-                    kwargs["device"] = self.device
+                kwargs: dict[str, Any] = {"device": self.device}
 
                 logger.info(
-                    f"Loading CrossEncoder model '{self.model_name}' (device: {self.device or 'auto'})..."
+                    "Loading CrossEncoder model '%s' (device: %s)...",
+                    self.model_name,
+                    self.device,
                 )
                 self._model = CrossEncoder(self.model_name, **kwargs)
-                logger.info(f"CrossEncoder model '{self.model_name}' loaded successfully.")
-            except Exception as exc:
-                self._model_load_error = str(exc)
-                logger.error(
-                    f"Failed to initialize CrossEncoder '{self.model_name}': {exc}",
-                    exc_info=True,
+                logger.info(
+                    "CrossEncoder model '%s' loaded successfully on device=%s.",
+                    self.model_name,
+                    self.device,
                 )
+            except Exception as exc:
+                # Fallback: if CUDA was requested but failed, try CPU before giving up
+                if self.device.startswith("cuda"):
+                    logger.warning(
+                        "CrossEncoder GPU init failed (%s); retrying on CPU.", exc
+                    )
+                    try:
+                        from sentence_transformers import CrossEncoder as _CE
+                        self._model = _CE(self.model_name, device="cpu")
+                        self.device = "cpu"
+                        logger.info(
+                            "CrossEncoder model '%s' loaded on CPU after GPU failure.",
+                            self.model_name,
+                        )
+                    except Exception as exc2:
+                        self._model_load_error = f"GPU failed: {exc}; CPU fallback failed: {exc2}"
+                        logger.error(
+                            "Failed to initialize CrossEncoder '%s': %s",
+                            self.model_name,
+                            self._model_load_error,
+                        )
+                else:
+                    self._model_load_error = str(exc)
+                    logger.error(
+                        "Failed to initialize CrossEncoder '%s': %s",
+                        self.model_name,
+                        exc,
+                        exc_info=True,
+                    )
         return self._model
 
     @property
@@ -158,7 +205,41 @@ class CrossEncoderReranker:
         pairs = [(query, text) for _, text in valid_items]
         inference_start = time.time()
         try:
-            scores = self.model.predict(pairs, batch_size=batch_size)
+            predict_kwargs: dict[str, Any] = {
+                "batch_size": batch_size,
+                "device": self.device,
+            }
+            try:
+                scores = self.model.predict(pairs, **predict_kwargs)
+            except RuntimeError as exc:
+                msg = str(exc).lower()
+                if self.device.startswith("cuda") and (
+                    "out of memory" in msg or "oom" in msg
+                ):
+                    # OOM on CUDA: try once with smaller batch, then CPU fallback
+                    logger.warning(
+                        "CrossEncoder CUDA OOM at bs=%d (%s); retrying with bs=8",
+                        batch_size,
+                        exc,
+                    )
+                    try:
+                        import torch as _torch
+                        _torch.cuda.empty_cache()
+                    except Exception:
+                        pass
+                    try:
+                        scores = self.model.predict(
+                            pairs,
+                            batch_size=max(4, min(8, batch_size // 2)),
+                            device=self.device,
+                        )
+                    except Exception:
+                        logger.warning(
+                            "CrossEncoder CUDA retry failed; falling back to CPU."
+                        )
+                        scores = self.model.predict(pairs, batch_size=batch_size, device="cpu")
+                else:
+                    raise
         except Exception as exc:
             logger.error(f"CrossEncoder inference failed: {exc}", exc_info=True)
             return RerankedRetrievalResponse(
