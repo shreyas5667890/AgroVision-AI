@@ -22,13 +22,13 @@ AgroVision AI is an AI-powered agricultural decision-support system that brings 
 ## Screenshots
 
 ### 1. Dashboard
-![AgroVision AI screenshot 1](screenshots/1.png)
+![AgroVision AI screenshot 1](Screenshots/1.png)
 
 ### 2. Crop Recommendation
-![AgroVision AI screenshot 2](screenshots/2.png)
+![AgroVision AI screenshot 2](Screenshots/2.png)
 
 ### 3. Plant Disease Classification / Advisory
-![AgroVision AI screenshot 3](screenshots/3.png)
+![AgroVision AI screenshot 3](Screenshots/3.png)
 
 > Place the three repository screenshots in the `screenshots/` directory and name them exactly `1.png`, `2.png`, and `3.png`. If your screenshots show different modules, update the captions above.
 
